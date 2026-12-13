@@ -19,12 +19,15 @@ The reference unit uses an SPF5043Z, but its bias current at our rail was not ve
 
 ## Result (hours of continuous use)
 
-| LNA bias | 2 x AA, quiet audio | 2 x AA, normal (20 mW) | 2 x AAA, normal (20 mW) |
-|---|---|---|---|
-| 0 mA | 52 h | 45 h | 18 h |
-| 15 mA | 33 h | 30 h | 12 h |
-| 30 mA | 24 h | 23 h | 9 h |
-| 60 mA | 16 h | 15 h | 6 h |
+| LNA bias | 2 x AA, quiet audio | 2 x AA, normal (20 mW) | 3 x AA, normal (20 mW) | 2 x AAA, normal (20 mW) | 3 x AAA, normal (20 mW) |
+|---|---|---|---|---|---|
+| 0 mA | 52 h | 45 h | 68 h | 18 h | 27 h |
+| 15 mA | 33 h | 30 h | 46 h | 12 h | 18 h |
+| 30 mA | 24 h | 23 h | 34 h | 9 h | 14 h |
+| 60 mA | 16 h | 15 h | 23 h | 6 h | 9 h |
+
+3 x AA gives +50 % over 2 x AA by construction (the model is linear in watt-hours). See `three-cell-evaluation.md` for the electrical and
+mechanical consequences (lithium cells reach about 5.4 V, which sits at the TPS63900 input limit) and the open owner decisions.
 
 ## What this tells us
 1. **Use AA, not AAA, as the baseline.** The fixed loads alone (22 mA) would last about 25 h on two AAA cells, and adding normal

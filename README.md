@@ -15,6 +15,7 @@ range display, pitch tone). It uses none of that product's firmware, PCB layout,
 - [`docs/research/`](docs/research): reference design, signal and RF, components and BOM, firmware and UX.
 - [`docs/block-schematic.svg`](docs/block-schematic.svg): block-level schematic (architecture, not a netlist).
 - [`docs/pcb-sketch.svg`](docs/pcb-sketch.svg): conceptual placement sketch for 2 x AA (not a layout).
+- [`docs/three-cell-evaluation.md`](docs/three-cell-evaluation.md): 3 x AA versus 2 x AA, and the decisions it needs.
 - [`docs/bench-plan.md`](docs/bench-plan.md): the measurements that turn this proposal into verified numbers.
 - [`docs/power-budget.md`](docs/power-budget.md) and `tools/power_budget.py`: battery-life model with every assumption tagged.
 - [`firmware/`](firmware): portable core logic with host tests (`make -C firmware test`).

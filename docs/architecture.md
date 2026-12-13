@@ -37,6 +37,7 @@ See `power-budget.md` (reproducible with `tools/power_budget.py`). It is a model
 **2 x AA gives about 45 h at normal audio with a zero-current LNA, and about 23 h with a 30 mA LNA. 2 x AAA gives about 18 h and 9 h.**
 So **AA is the baseline** and AAA is not recommended. The LNA bias current is unknown and decides whether a 24 h target is met.
 The earlier 54-90 h figure in `research/04-firmware-ux.md` is superseded.
+**3 x AA** would give about 68 h / 34 h (zero / 30 mA LNA) and fits mechanically, but needs owner decisions on lithium cells, case thickness and a 3-cell door. See `three-cell-evaluation.md`.
 
 ## Top risks, in order
 1. **R1 is untested.** Usable RSSI window under the Si4732 AGC, converter image rejection and phase noise, and IF feedthrough: an IF near 21.5 MHz sits in an HF broadcast band (flagged in `research/02`). Mitigation: bench prototype with a signal generator before any PCB order.

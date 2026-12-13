@@ -36,7 +36,13 @@ CONVERTER_EFF = 0.85  # ASSUME: buck-boost at ~20-40 mA; datasheet curves not re
 CONVERTER_IQ_MA = 0.000075  # TPS63900 75 nA typ [DS], negligible
 
 # Cell capacity to the 0.8 V/cell end point at LOW drain, typical alkaline. ASSUME.
-PACK_WH = {"2xAA alkaline": 2.5 * 2.5, "2xAAA alkaline": 1.0 * 2.5}  # Ah x ~2.5 V avg pack
+CELL_AVG_V = 1.25  # ASSUME: average alkaline cell voltage over the discharge
+PACK_WH = {  # Ah of ONE cell x (cells x average cell voltage), series pack
+    "2xAA alkaline": 2.5 * 2 * CELL_AVG_V,
+    "3xAA alkaline": 2.5 * 3 * CELL_AVG_V,
+    "2xAAA alkaline": 1.0 * 2 * CELL_AVG_V,
+    "3xAAA alkaline": 1.0 * 3 * CELL_AVG_V,
+}
 CAPACITY_DERATE = 0.85  # ASSUME: real cells give less than the low-drain figure
 
 
