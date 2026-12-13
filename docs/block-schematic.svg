@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="772" viewBox="0 0 1200 772" font-family="Helvetica, Arial, sans-serif" font-size="13">
   <defs>
     <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#333"/></marker>
     <marker id="p" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#b00"/></marker>
   </defs>
-  <rect width="1200" height="760" fill="#fff"/>
+  <rect width="1200" height="772" fill="#fff"/>
   <text x="24" y="30" font-size="19" font-weight="bold">YotasaweSniffer: block-level schematic v0 (R1 receiver)</text>
-  <text x="24" y="50" fill="#a00">Architecture only. Not a netlist: MCU, mixer, attenuator, LNA and its bias are not selected. [U] = unverified.</text>
+  <text x="24" y="50" fill="#a00">Architecture only. Not a netlist: part choices and open items are in docs/reassessment.md (snapshot 2026-12-13, nothing bench-measured). [U] = unverified.</text>
 
   <!-- RF chain -->
   <g stroke="#333" stroke-width="1.5" fill="#dde8ff">
@@ -19,9 +19,9 @@
   <g text-anchor="middle">
     <text x="69" y="113">BNC</text><text x="69" y="130" font-size="11">antenna, 50 ohm</text>
     <text x="215" y="108">Switched attenuator</text><text x="215" y="124" font-size="11">6 steps, 0-75 dB</text><text x="215" y="138" font-size="11">GPIO-selected [U]</text>
-    <text x="376" y="108">LNA + 121 MHz BPF</text><text x="376" y="124" font-size="11">bias current [U]</text><text x="376" y="138" font-size="11">dominates the budget?</text>
-    <text x="527" y="108">Mixer</text><text x="527" y="124" font-size="11">121.5 / 121.375 MHz</text><text x="527" y="138" font-size="11">to IF</text>
-    <text x="678" y="108">IF filter</text><text x="678" y="124" font-size="11">21.5 / 21.375 MHz</text><text x="678" y="138" font-size="11">watch HF broadcast [U]</text>
+    <text x="376" y="108">121 MHz BPF</text><text x="376" y="124" font-size="11">preselector, 3+ poles [U]</text><text x="376" y="138" font-size="11">LNA: see dashed box</text>
+    <text x="527" y="108">Mixer ADE-1L+ [U]</text><text x="527" y="124" font-size="10">121.5 / 121.375 MHz</text><text x="527" y="138" font-size="11">to IF</text>
+    <text x="678" y="108">Wideband LC filter</text><text x="678" y="124" font-size="11">21.5 MHz, 1-2 MHz wide</text><text x="678" y="138" font-size="11">HF broadcast band [U]</text>
     <text x="839" y="108">Si4732</text><text x="839" y="124" font-size="11">AM RX, SW input</text><text x="839" y="138" font-size="11">RSSI + audio, I2C</text>
   </g>
   <g stroke="#333" stroke-width="1.6" marker-end="url(#a)">
@@ -29,16 +29,20 @@
     <line x1="436" y1="118" x2="470" y2="118"/><line x1="582" y1="118" x2="616" y2="118"/>
     <line x1="738" y1="118" x2="772" y2="118"/>
   </g>
+  <!-- optional LNA -->
+  <rect x="316" y="170" width="120" height="50" fill="#f4f4f4" stroke="#333" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="376" y="188" text-anchor="middle">LNA: optional</text><text x="376" y="203" text-anchor="middle" font-size="11">default unpopulated,</text><text x="376" y="215" text-anchor="middle" font-size="11">bypass footprint [U]</text>
+  <line x1="376" y1="170" x2="376" y2="148" stroke="#333" stroke-width="1.3" stroke-dasharray="4 3"/>
   <!-- LO -->
-  <rect x="472" y="190" width="110" height="46" fill="#ffe9b0" stroke="#333" stroke-width="1.5"/>
-  <text x="527" y="210" text-anchor="middle">Fixed LO, 100 MHz</text><text x="527" y="226" text-anchor="middle" font-size="11">XO, always on</text>
+  <rect x="472" y="190" width="110" height="56" fill="#ffe9b0" stroke="#333" stroke-width="1.5"/>
+  <text x="527" y="210" text-anchor="middle">Fixed LO, 100 MHz</text><text x="527" y="225" text-anchor="middle" font-size="11">XO (standby pin,</text><text x="527" y="238" text-anchor="middle" font-size="11">use undecided)</text>
   <line x1="527" y1="190" x2="527" y2="148" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="535" y="172" font-size="11">image at 78.5 MHz: BPF must reject [U]</text>
 
   <!-- MCU -->
   <rect x="774" y="300" width="130" height="150" fill="#d9f2d9" stroke="#333" stroke-width="1.5"/>
   <text x="839" y="322" text-anchor="middle" font-weight="bold">MCU</text>
-  <text x="839" y="340" text-anchor="middle" font-size="11">low-power STM32 [U]</text>
+  <text x="839" y="340" text-anchor="middle" font-size="11">STM32U073KCU6 [U]</text>
   <text x="839" y="358" text-anchor="middle" font-size="11">core/ library:</text>
   <text x="839" y="372" text-anchor="middle" font-size="11">RssiFilter, AutoRange,</text>
   <text x="839" y="386" text-anchor="middle" font-size="11">PeakHold, ChannelSelector,</text>
@@ -48,7 +52,7 @@
   <g stroke="#333" stroke-width="1.6" marker-end="url(#a)">
     <line x1="820" y1="300" x2="820" y2="148"/>
   </g>
-  <text x="826" y="228" font-size="11">I2C: tune the IF, 21.500 / 21.375 MHz</text><text x="826" y="242" font-size="11">(UI shows 121.500 / 121.375); read RSSI</text>
+  <text x="812" y="228" font-size="11" text-anchor="end">I2C: tune the IF, 21.500 / 21.375 MHz</text><text x="812" y="242" font-size="11" text-anchor="end">(UI shows 121.500 / 121.375); read RSSI</text>
   <path d="M774 372 H230 V148" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="240" y="366" font-size="11">attenuator step select (range())</text>
 
@@ -58,7 +62,7 @@
   <line x1="904" y1="118" x2="998" y2="118" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="912" y="112" font-size="11">audio</text>
   <path d="M950 118 V250 H885 V298" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="892" y="266" font-size="11">demod audio to MCU ADC:</text><text x="892" y="280" font-size="11">tone frequency for SweepLabeller</text>
+  <text x="892" y="264" font-size="11">demod audio to</text><text x="892" y="277" font-size="11">MCU ADC: tone for</text><text x="892" y="290" font-size="11">SweepLabeller</text>
   <path d="M904 340 H1150 V104 H1112" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="920" y="334" font-size="11">PWM pitch tone to the audio mux</text>
   <rect x="1000" y="190" width="110" height="46" fill="#f3d9f3" stroke="#333" stroke-width="1.5"/>
@@ -73,7 +77,7 @@
   <text x="595" y="322" text-anchor="middle" font-weight="bold">User interface</text>
   <text x="595" y="344" text-anchor="middle" font-size="11">Memory LCD (SPI) [U]</text>
   <text x="595" y="360" text-anchor="middle" font-size="11">channel banner, bar graph</text>
-  <text x="595" y="382" text-anchor="middle" font-size="11">3 buttons: POWER, AUDIO, MARK</text>
+  <text x="595" y="382" text-anchor="middle" font-size="10">3 buttons: POWER, AUDIO, MARK</text>
   <text x="595" y="404" text-anchor="middle" font-size="11">SPDT channel switch:</text>
   <text x="595" y="418" text-anchor="middle" font-size="11">BOTH throws to separate inputs</text>
   <text x="595" y="432" text-anchor="middle" font-size="11">(open wire reads Unknown)</text>
@@ -82,12 +86,12 @@
 
   <!-- power -->
   <g stroke="#b00" stroke-width="1.8" fill="#ffe0e0">
-    <rect x="24" y="520" width="150" height="60"/>
+    <rect x="24" y="520" width="150" height="72"/>
     <rect x="240" y="520" width="190" height="60"/>
     <rect x="500" y="520" width="170" height="60"/>
   </g>
-  <text x="99" y="542" text-anchor="middle">2 x AA, in series</text><text x="99" y="558" text-anchor="middle" font-size="11">1.8 V (lithium, fresh)</text><text x="99" y="572" text-anchor="middle" font-size="11">up to about 3.6 V [U]</text>
-  <text x="335" y="542" text-anchor="middle">Buck-boost to 3.3 V</text><text x="335" y="558" text-anchor="middle" font-size="11">TPS63900-class [U], Iq 75 nA</text><text x="335" y="572" text-anchor="middle" font-size="11">input limit unlimited</text>
+  <text x="99" y="542" text-anchor="middle">2 x AA, in series</text><text x="99" y="558" text-anchor="middle" font-size="11">alkaline 1.8-3.2 V;</text><text x="99" y="572" text-anchor="middle" font-size="11">lithium only if the</text><text x="99" y="585" text-anchor="middle" font-size="11">owner allows it</text>
+  <text x="335" y="542" text-anchor="middle">Buck-boost to 3.3 V</text><text x="335" y="558" text-anchor="middle" font-size="11">TPS63900 [U], Iq 75 nA</text><text x="335" y="572" text-anchor="middle" font-size="11">input current limit unlimited</text>
   <text x="585" y="542" text-anchor="middle">3.3 V rail</text><text x="585" y="558" text-anchor="middle" font-size="11">filtered/ferrite feed to the RF block</text><text x="585" y="572" text-anchor="middle" font-size="11">(converter switching frequency [U], check vs RF)</text>
   <g stroke="#b00" stroke-width="1.8" marker-end="url(#p)">
     <line x1="174" y1="550" x2="238" y2="550"/><line x1="430" y1="550" x2="498" y2="550"/>
@@ -95,14 +99,16 @@
   <g stroke="#b00" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#p)">
     <path d="M585 520 V496 H860 V452"/>
   </g>
-  <text x="600" y="512" fill="#b00" font-size="11">powers MCU, Si4732, LCD, LNA, LO, PAM8302A (all from this rail)</text>
+  <text x="600" y="512" fill="#b00" font-size="11">powers MCU, Si4732, LCD, LNA (if fitted), LO, PAM8302A (all from this rail)</text>
   <path d="M99 520 V482 H815 V452" fill="none" stroke="#b00" stroke-width="1.2" stroke-dasharray="2 4" marker-end="url(#p)"/>
-  <text x="110" y="476" fill="#b00" font-size="11">pack voltage to the MCU ADC through a 1:2 divider (BOM 4.2); VREFINT would read 3.3 V here</text>
+  <text x="110" y="476" fill="#b00" font-size="11">pack voltage to the MCU ADC through a 1:2 divider (BOM 4.2); VDDA is computed from VREFINT (fixed internal reference), not assumed 3.3 V</text>
 
   <!-- notes -->
   <text x="24" y="640" font-weight="bold">Reading this diagram</text>
   <text x="24" y="660" font-size="12">- Receiver R1: the mixer shifts 121.5 / 121.375 MHz to about 21.5 MHz, which the Si4732 tunes as shortwave AM. Channel change is a 125 kHz retune; no synthesiser.</text>
-  <text x="24" y="678" font-size="12">- Fallback R2 (discrete chain with Si5351 LO and AD8310 log detector) replaces the mixer/IF/Si4732 blocks if the bench test of R1 fails. See docs/architecture.md.</text>
+  <text x="24" y="678" font-size="12">- Fallback R3m (paper design only: Si5351 LO, crystal filter, AD8310 log detector, IF amplifier not selected) would replace the IF/Si4732 blocks if R1 fails the bench; R2 is dropped. See docs/reassessment.md.</text>
   <text x="24" y="696" font-size="12">- Firmware contracts (settling flags, measured losses per range, switch wiring) are in firmware/README.md. Power numbers are in docs/power-budget.md.</text>
-  <text x="24" y="714" font-size="12">- No USB-C and no jack: the only seals are the battery door (O-ring), the BNC, the switch and the button caps.</text>
+  <text x="24" y="714" font-size="12">- Spur arithmetic (not measured): 2x2 mixer spur at RF 110.75 / 110.6875 MHz (ILS localizer band), 3x3 at 107.17 MHz, 4x4 at 105.4 MHz. Needs a bench test.</text>
+  <text x="24" y="732" font-size="12">- No USB-C and no jack. Seal points: battery door (O-ring), BNC (sealing UNVERIFIED), channel switch, button caps, display window, speaker + vent, lid seam.</text>
+  <text x="24" y="750" font-size="12">  Component IP ratings do not give a case rating; nothing is verified for the assembled case (docs/reassessment.md).</text>
 </svg>
