@@ -3,6 +3,14 @@
 Researched 2026-12-13. Primary sources only unless marked. Anything not
 confirmed in a source is marked **unverified**.
 
+> **Scope update (2026-12-13, supersedes the "121.5 MHz only" text below).**
+> The project now has two fixed channels: 121.500 MHz (real ELT) and
+> 121.375 MHz (exercise beacons). The 121.375 MHz exercise channel is stated
+> by the owner; no published source for it was found (design context in
+> `docs/reassessment.md` and `docs/architecture.md`). The "121.5 MHz only" and "single-channel independent implementation"
+> wording in sections 4 and 7 predates this decision. The VK3YNG findings
+> themselves (sections 1-3, 5, 6) are unchanged.
+
 Sources (S1-S6):
 
 - S1 Author's site: http://www.foxhunt.com.au/
@@ -56,7 +64,7 @@ listens for the pitch peak. Bearing comes from the antenna pattern. The
 receiver supplies the dynamic range so that the pitch stays usable from
 far-field to metres from the transmitter (S3 p.3).
 
-Key design idea worth cloning: **auto-ranging**. When signal crosses a
+Key design idea worth reusing as a concept: **auto-ranging**. When signal crosses a
 threshold, one 15 dB attenuator step is inserted and the tone drops back
 into the usable pitch window. The range digit is the coarse distance
 indicator, the pitch is the fine indicator. Down-ranging is delayed
@@ -92,15 +100,19 @@ What the user does and sees:
   the introduction (S3 p.3).
 - AM mode is built in, which is correct for 121.5 MHz (ELT homing signal is
   AM-modulated; this is general knowledge, not from the sources).
-- Scope decision (user): the clone targets **121.5 MHz only**. The wider
+- Scope decision (user) **[superseded by the banner at the top: now two
+  fixed channels, 121.500 and 121.375 MHz]**: this project's independent implementation targets **121.5 MHz
+  only**. The wider
   118-137 MHz airband, 406 MHz and 2 m coverage of the original are out of
   scope. The original covers 121.5 MHz with a 120-150 MHz tunable
-  receiver; a single-channel clone is a much simpler problem.
+  receiver; a single-channel receiver is a much simpler problem.
 
-What would need to change for a 121.5 MHz AM-only clone (design implications,
+What would need to change for a 121.5 MHz AM-only independent implementation (design implications,
 not statements from the sources unless cited):
 
-1. Frequency plan: fixed or near-fixed 121.500 MHz. No need for a wide VCO or
+1. Frequency plan (written for 121.500 MHz alone; the project now has two
+   fixed channels, 121.500 and 121.375 MHz, 125 kHz apart): fixed or
+   near-fixed 121.500 MHz. No need for a wide VCO or
    tunable front end; a fixed crystal LO (or a small fixed-step synthesiser,
    to allow a few kHz of ELT frequency tolerance) plus a narrow 121.5 MHz
    bandpass filter. The original's front end is specified for 120-150 MHz
@@ -111,7 +123,8 @@ not statements from the sources unless cited):
    serves.
 3. Memories, keypad and frequency entry (S3 p.12): drop them. Optional:
    123.1 MHz (SAR auxiliary) as a second channel is unverified for SATER
-   procedures.
+   procedures. (Superseded: the second channel is now 121.375 MHz, the
+   exercise channel stated by the owner, no published source.)
 4. Keep the core: auto-ranging attenuator of about 15 dB steps with 0-9
    range digit, pitch-coded tone, configurable range-down delay with
    peak-hold (S3 p.3, S2). These are what make the unit usable from
@@ -139,7 +152,7 @@ not statements from the sources unless cited):
   (auto-ranging, pitch-coded RSSI). Ideas and functional behaviour are not
   copyright, but **patent status is unverified**. Do not copy firmware, PCB
   layout, manual text, or the "VK3YNG" name/branding. For anything closer
-  than a concept clone, ask the author (`info@foxhunt.com.au`, S3 p.18).
+  than a concept-level independent implementation, ask the author (`info@foxhunt.com.au`, S3 p.18).
 - Other author projects (MK3, MicroSniffer, 2 m and 80 m fox transmitters)
   also state no licence and no source (S5).
 
@@ -160,6 +173,7 @@ I did not find an open-source clone of the VK3YNG sniffer itself.
 1. Price and attenuator technology of the MK4 (ask the author, or find the MK3
    schematic page).
 2. Resolve the spec discrepancies (+24/+26/+30 dBm; 3 h vs 8 h battery
-   life); irrelevant for a clone, relevant only if citing figures.
+   life); irrelevant for this independent implementation, relevant only if citing figures.
 3. ~~406 MHz homing~~ Resolved: out of scope. The user confirmed SATER
-   needs 121.5 MHz only.
+   needs 121.5 MHz only. (406 MHz stays out of scope; "121.5 MHz only" is
+   superseded by the two-channel banner at the top.)
