@@ -3,7 +3,7 @@
 Scope: candidate parts per block, independent of the final RF architecture (RF front-end / demodulator is covered elsewhere). Batch of 10-15 units.
 Research date: 2026-12-13. All prices are snapshots, not quotes.
 
-Scope (user decisions, latest first): VHF 121.5 MHz only (no 406 MHz/UHF parts); two selectable channels, 121.500 MHz (real) and 121.375 MHz (exercise/test), see section 9; China sourcing allowed alongside EU, see section 10. Where section 10 contradicts the PCB fee estimate in section 6, section 10 is the newer one.
+Scope (user decisions, latest first): power is 2 x AA or AAA cells with a boost to 3.3 V (no 18650, charger, protection IC or USB-C), see section 4; VHF 121.5 MHz only (no 406 MHz/UHF parts); two selectable channels, 121.500 MHz (real) and 121.375 MHz (exercise/test), see section 9; China sourcing allowed alongside EU, see section 10. Where section 10 contradicts the PCB fee estimate in section 6, section 10 is the newer one.
 
 ## Method and legend
 
@@ -48,35 +48,62 @@ Pick: LED bar + audio tone (cheapest, works in sun), upgrade to memory LCD if a 
 
 | Item | Part | Key spec | Price | Notes |
 |---|---|---|---|---|
-| Class-D amp | PAM8302AASCR, Diodes Inc., MSOP-8 (LCSC C113367) | 2.5 W @ 4 ohm / 5 V; 2.0-5.5 V; Iq 4 mA typ no load; shutdown < 1 uA [V-DS]; fixed 23.5 dB gain | $0.31 @10, stock 15,940 [V-LCSC] | [datasheet](https://www.diodes.com/assets/Datasheets/PAM8302A.pdf). Drive the SHDN pin from the MCU to avoid the 4 mA idle drain |
+| Class-D amp | PAM8302AASCR, Diodes Inc., MSOP-8 (LCSC C113367) | 2.5 W @ 4 ohm / 5 V; 2.0-5.5 V (so it runs from the 3.3 V rail); Iq 4 mA typ no load; shutdown < 1 uA [V-DS]; fixed 23.5 dB gain | $0.31 @10, stock 15,940 [V-LCSC] | [datasheet](https://www.diodes.com/assets/Datasheets/PAM8302A.pdf). Drive the SHDN pin from the MCU to avoid the 4 mA idle drain |
 | Class-D amp (alt.) | TPA2005D1DGNR, TI | MSOP-8 PowerPAD, 8 ohm | Mouser EUR 0.79 @10 [V-OP] | Adjustable gain |
 | I2S amp (alt.) | MAX98357AETE+T, ADI | 3.2 W mono, digital I2S input | Mouser EUR 1.90 @10 [V-OP] | Only if audio is synthesised digitally; analog AM demod output suits PAM8302A better |
 | Speaker 20x20 mm | Same Sky CMS0201KLX | 2 W, 8 ohm | Mouser EUR 5.57 @10, 3.83 @100 [V-OP]; stock 173 | Small and loud enough for handheld use |
 | Speaker oval 8 ohm | PUI Audio AS04008PS-4W-WR-R | 4 W, 8 ohm, oval, 380 Hz resonance (low), solder lug | Arrow EUR 3.89 @10 [V-OP]; stock 150 | Cheaper, larger |
 | Magnetic buzzer (SMT) | Same Sky CMT-1603-SMT-TR | Electromagnetic, SMT | Mouser EUR 1.86 @10, Farnell 1.25 @100 [V-OP] | Beep only; no amp needed. Not suited for demodulated AM audio |
 | Audio indicator (TH) | PUI AI-1223-TWT-5V-R | 85 dB, 2.0-2.6 kHz, 30 mA | RS EUR 2.56 @10 [V-OP] | Beep only |
-| Headphone jack | Same Sky SJ1-3523N, 3.5 mm stereo R/A | | TME EUR 0.72 @10, Arrow 0.81 @10 [V-OP] | Switched jack to mute the speaker is typical (unverified for this part) |
 
-Headphone-only operation is the lowest-power option (no amp, ~0.1 W drive from the MCU/DAC); add the jack regardless for noisy environments (rotors, wind).
+Headphone jack: **removed from the BOM**. No sealed 3.5 mm jack could be verified: the only panel-mount stereo jack found, Switchcraft 35FM3S (EUR 7.2-9.5 @10-100 [V-OP], stock 0 at the listed distributors), has no sealing rating in its listing; the Same Sky SJ1-3523N (EUR 0.72 @10) is unsealed. Keep the jack only if a sealed part is confirmed later (open item). If audio loudness in noisy surroundings is a problem, use a larger speaker (PUI AS04008PS-4W-WR-R, 8 ohm, 4 W) with the level limit from section 4.1, rather than a headphone port. A sealed speaker opening (membrane/mesh) is not verified.
 
-## 4. Power: battery, charging, regulation
+## 4. Power: 2 x AA or AAA cells, boost to 3.3 V (owner decision)
 
-| Block | Part | Key spec | Price | Notes |
+No 18650, no charger, no protection IC, no USB-C charge port. Supply is two primary (alkaline or lithium) cells in series: about 3.0-3.2 V fresh down to about 1.8 V empty (0.9 V/cell is a common end-of-life figure for alkaline, general knowledge, unverified). A boost converter makes a regulated 3.3 V rail for MCU, display, audio amp and RF chain.
+
+Cell sizes (Bulgin catalog, EN 60086): AA = O14.5 x 50.5 mm, AAA = O10.5 x 44.5 mm ([Bulgin battery holder catalog](https://www.bulgin.com/products/pub/media/bulgin/data/Battery_holders.pdf)).
+
+### 4.1 Boost converter candidates (1.8-3.2 V in, 3.3 V out, 10-30 mA)
+
+All datasheet figures [V-DS]: TI datasheets fetched from ti.com; ME2108 datasheet from the LCSC link on its product page. Efficiency values marked "graph" are my reading of the datasheet curves (approximate, +/- 3 points), not tabulated numbers.
+
+| Part | Mfr / LCSC | Iq (datasheet) | Efficiency at ~10 mA | Input / output | Price | Notes |
+|---|---|---|---|---|---|---|
+| ME2108A33PG (SOT-89-3, fixed 3.3 V, PFM, non-synchronous) | Microne (Nanjing Micro One), LCSC **C236803**, stock 2,565 | supply current 9 uA typ at no load (IDD2); 50 uA typ w/o external parts (IDD1) | 85 % typ at 10 mA, VIN = 0.6 x VOUT (about 2 V in) | operating 0.9-6.5 V; start-up <= 0.9 V at 1 mA, typ 0.8 V; hold 0.45 V | $0.095 @5, $0.074 @50 [V-LCSC]; JLC **Extended** | Cheapest verified and in LCSC stock. Needs an external Schottky (1N5817/5819 class; SS34 LCSC C8678 is JLC Basic) and, per datasheet, 33 uH (DCR < 0.5 ohm) and a 100 uF tantalum output cap: larger parts, PFM ripple/noise at up to 180 kHz (a harmonic landing near 121.5 MHz is possible: keep it away from the RF section, filter the rail). ME2108C variant adds CE pin (not checked in LCSC) |
+| TLV61220DBVR (SOT-23-6, adjustable 1.8-5.5 V, synchronous) | TI genuine via EU distributors; LCSC lists only second-source clones: Tech Public TLV61220DBVR-TP **C47117507** ($0.24 @5, $0.19 @50, stock 3,650), MSKSEMI MSTLV61220DBVR **C49208391** ($0.28 @5, stock 2,875); both JLC Extended | 5.5 uA typ quiescent; 0.2 uA shutdown (0.5 uA max) | graph (VO = 3.3 V, Fig. 8): about 85 % at 1.7 V in, about 93 % at 3.2 V in; Fig. 5: about 90 % at 2.4-3 V, about 78-80 % at 1.2 V | 0.7-5.5 V in, start-up 0.7 V (RLoad >= 150 ohm), UVLO falling 0.5-0.7 V; max output current about 0.1 A at 1.7 V in (graph, Fig. 2) | TI EUR 0.39 @1 (Octopart headline); [datasheet](https://www.ti.com/lit/ds/symlink/tlv61220.pdf) | Best verified efficiency and smallest external parts (4.7 uH inductor, datasheet typical application). The LCSC parts are not TI silicon: specs unverified, clone risk (section 10.6) |
+| TPS61221DCKR (SC-70-6, fixed 3.3 V, synchronous) | TI; no LCSC code found | 5 uA typ (VOUT pin), 7.5 uA max; shutdown 0.2 uA typ | same family curves as TLV61220 (graph); up to 95 % per datasheet | 0.7-5.5 V in, start-up 0.7 V | EUR 0.60 @1 (Octopart) [V-OP]; [datasheet](https://www.ti.com/lit/ds/symlink/tps61221.pdf) | No feedback resistors needed; 2 x 1.25 mm package, harder to hand-assemble |
+| TPS61097A-33DBVR (SOT-23-5, fixed 3.3 V, power-save) | TI; no LCSC code found | < 5 uA typ (VIN 2 uA + VOUT 5 uA typ); shutdown < 5 nA | graph (Fig. 3): roughly 80-90 % at 10 mA over 1.2-3 V in | 0.9-5.5 V in, UVLO falling 0.6-0.8 V, up to 100 mA out from a single Li-ion; **bypass switch connects battery to load in shutdown** | EUR 1.20 @1 (Octopart) [V-OP]; [datasheet](https://www.ti.com/lit/ds/symlink/tps61097a-33.pdf) | Lowest shutdown current; the bypass keeps the MCU alive (and draining) from the battery when disabled |
+| LTC3525ESC6-3.3#PBF (SC-70-6, 3.3 V, 400 mA) | ADI, LCSC **C107856**; JLC Extended | not read | not read | | $4.15 @1 [V-LCSC]; **stock 0** at fetch | Genuine but expensive and out of stock: not recommended |
+
+Recommendation: ME2108A33PG for lowest cost from LCSC (accept bigger parts and more ripple), TLV61220/TPS61221 from an EU authorised distributor if efficiency and ripple matter for the receiver. Not verified: that either keeps the RF chain quiet (measure the 3.3 V rail with a spectrum analyser or a sniffer receiver, add an LC filter or a post-LDO for the RF section).
+
+Load budget (design guidance): at 1.7-1.8 V in, the TLV61220 can deliver about 0.1 A (graph): enough for MCU + display + RF chain at 10-30 mA, **not** for audio peaks. A PAM8302A (section 3) driving 8 ohm from 3.3 V can demand hundreds of mA at loud volume (calculated: 3.3 V peak into 8 ohm is about 0.4 A), so limit the audio level in firmware or add a 100-470 uF bulk cap at the amp supply, and shut the amp down (SHDN pin) when silent.
+
+Option (design guidance): the STM32U083 datasheet gives a 1.71-3.6 V supply range [V-DS], so that MCU can sit directly on the cell pair (3.2 V fresh is below 3.6 V) and keep its sleep currents off the boost converter; the RF chain, display and amp then use the boosted rail. RP2040 needs 1.8-3.3 V I/O plus its own core regulator (range not checked here), so keep it on the 3.3 V rail.
+
+### 4.2 Low-voltage cutoff and battery-level sensing
+
+Facts from the datasheets: the boost converters keep running down to their UVLO (TLV61220 0.5-0.7 V, TPS61097A 0.6-0.8 V) and, when disabled, TLV61220/TPS6122x pass the input to the output ("pass-through function during shutdown") and TPS61097A connects the battery to the load via its bypass switch. So disabling the boost does not disconnect the load from the cells; shutdown has to come from the MCU and a load switch. Options (design guidance, unverified in hardware):
+
+1. **MCU ADC sensing (primary).** Battery stays below the 3.3 V rail (about 1.8-3.2 V), so it can be read through a high-impedance divider or directly; use a divider switched by a GPIO (or 2 x 470 k to 1 M, about 1.5-3 uA permanent) and sample every few seconds. Thresholds to start from (alkaline AA/AAA): warn at about 2.2 V (1.1 V/cell), switch off RF/display/amp and enter the deepest sleep (STM32U083 Shutdown 16 nA / Stop 2 825 nA [V-DS]; RP2040 DORMANT) at about 1.9 V (0.95 V/cell). NiMH or lithium cells need other thresholds.
+2. **Supervisor IC as backstop.** TI TPS3839 (150 nA typ supply, 0.9-6.5 V operating, valid reset above 0.6 V [V-DS]; [datasheet](https://www.ti.com/lit/ds/symlink/tps3839.pdf)). Threshold options in the datasheet: 1.52 V (E16), 1.67 V (G18), 2.325 V (G25), 2.63 V (L30), among others; use G18 (1.67 V) as a hard cutoff or G25 (2.325 V) as a low-battery flag to an MCU GPIO. TPS3839G18DBZR about EUR 0.35 @1 (Octopart) [V-OP]. No LCSC code found.
+3. **Boost EN as cutoff** only helps when the load can be isolated (load switch or MCU in reset); do not rely on it alone because of the pass-through behaviour above.
+
+A low-voltage cutoff also prevents the deep discharge of primary cells that can make them leak (general knowledge, unverified here).
+
+### 4.3 Battery compartment (sealed or not)
+
+| Variant | Part | Spec | Price | Notes |
 |---|---|---|---|---|
-| 18650 cell | Samsung INR18650-25R | 3.6 V, 2.5 Ah, 1.25 A (per Octopart text) | EUR 8.28 @10 (Worldway) [V-OP] | Buy from an authorised distributor, avoid unbranded cells |
-| 18650 cell (alt.) | Panasonic NCR18650B | 3.6 V, ~3.35 Ah | TME EUR 5.33 @10 [V-OP] | |
-| 18650 holder (PCB) | Keystone 1042 | single 18650 SMD/PC holder | Future EUR 2.58 @200 MOQ; TME EUR 5.30 @1-10 / 3.84 @100 [V-OP] | Distributor MOQ 200 at some sellers; TME has qty 1 |
-| LiPo pouch (alt.) | Adafruit 1578, 3.7 V 500 mAh | | Mouser EUR 7.37 [V-OP] | Small; 18650 gives 5x capacity for ~same price |
-| Charger IC | Microchip MCP73831T-2ACI/OT, SOT-23-5 (LCSC C424093) | 550 mA, single-cell Li-ion, 3.75-6 V in | $0.66 @10, stock 7,427 [V-LCSC] | Simple, proven |
-| Charger IC (power-path) | TI BQ25185DLHR | 1 A linear charger with power path, solar input | Mouser EUR 2.04 @10 [V-OP] | Allows running while charging |
-| Charger IC (budget) | TOP POWER ASIC TP4056-42-ESOP8 (LCSC C16581) | 1 A | $0.18 @5 [V-LCSC] | Cheapest, but less accurate/stricter thermal behaviour (general, unverified) |
-| Protection | DW01A (PUOLOP, LCSC C351410) + FS8205 dual MOSFET (LCSC C32254) | Standard 1-cell protection pair | DW01A $0.025 @20; FS8205 $0.18 @5 [V-LCSC] | FS8205 stock 0 at fetch time. Alternative: buy 18650 with built-in protection PCB (unverified) |
-| Buck, 1.8-6.5 V | TI TPS62840DLCR | 60 nA operating Iq typ [V-DS], 750 mA | ~EUR 1.30 @10 (Hi-Tech Circuit Group) to 1.6 (Microchip USA, MOQ 600) [V-OP] | [datasheet](https://www.ti.com/lit/ds/symlink/tps62840.pdf). Li-ion 4.2 V to 3.3 V at high efficiency; Iq irrelevant next to the amp/display |
-| Ultra-low-Iq LDO | TI TPS7A0233PDBVR | 25 nA Iq typ, 200 mA, 3.3 V fixed [V-DS] | Mouser EUR 0.73 @10 [V-OP] | [datasheet](https://www.ti.com/lit/ds/symlink/tps7a02.pdf). LDO efficiency from 4.2 V -> 3.3 V is ~79 % at best (Vout/Vin) |
-| LDO (common) | Microchip MCP1700T-3302E/TT | 250 mA fixed 3.3 V | EUR 0.37 @1 (Octopart avg); TME 0.35 @100 [V-OP] | Cheap and available |
-| LDO (LCSC) | Diodes AP2112K-3.3TRG1 (LCSC C51118) | 600 mA, 3.3 V | $0.13 @50 [V-LCSC] | Higher Iq than the TI parts (datasheet not read) |
+| AA x 2, **sealed panel holder** | Bulgin BXS012/1 (bayonet cap, flange mount) and BXS012/2 (screw cap, front-panel mount) | AA, 2 cells, **front of panel sealed to IP67** (EN 60529), solder tabs, nylon / glass-filled polyester / polycarbonate, -30 to +70 C ([Bulgin catalog](https://www.bulgin.com/products/pub/media/bulgin/data/Battery_holders.pdf)); depth A = 120.4 mm (/1), 108.5 mm (/2) | TME EUR 15.20 @10 (BXS012/1, stock 112) [V-OP]; BXS012/2 had stock 0 at the listed distributors | Verified sealed option, but long (about 110-120 mm, cells in line) and costs about 10x an open holder |
+| AA x 2, unsealed panel holder | Bulgin BX0012/1 | panel mount, solder tabs (no IP rating in the catalog) | TME EUR 9.87 @10 (stock 224) [V-OP] | Not sealed |
+| AA x 2, PCB holder | Keystone 2462RB | 2 AA cells, through-hole (orientation and dimensions not read) | TME EUR 1.47 @1-10, 1.17 @100; Mouser EUR 1.47 @10 [V-OP]; stock 430 TME / 208 Mouser | Cheap; pair with a gasketed door |
+| AAA x 2, PCB holder | Keystone 2468RB | 2 AAA cells, through-hole | TME EUR 1.61 @1-10, 1.22 @100; Mouser EUR 1.55 @10 [V-OP]; stock 84 TME / 200 Mouser | Smaller; Bulgin lists no sealed AAA holder (AAA only as a 1-cell PCB/base holder BX0034) |
+| Sealed door, DIY | 3D-printed (PETG/ASA, or JLC3DP MJF/FDM from $1.00 per part [jlc3dp.com]) lid with an O-ring or printed TPU gasket, screw or bayonet closure | | O-ring/TPU gasket cost not verified (EUR 1-3 estimate, unverified) | Design option: seal rating cannot be claimed without a test (spray / immersion test of a sample) |
+| Enclosure with built-in battery compartment | Hammond 1553 / 1593 variants | not verified (lookup rate-limited) | | Ask Hammond/distributor whether a battery-compartment variant exists for 1553DBK / 1593QBK |
 
-Option comparison (design guidance, calculated not measured): 18650 + MCP73831 + DW01A/FS8205 + buck is the most convenient (USB-C charge; 2.5 Ah gives order-of-magnitude 10-40 h at 60-250 mA average draw). 2xAA avoids charger/protection and ships easily to the field team, but the 3 V nominal needs a boost or a 1.8-3.3 V MCU/RF chain, and alkaline capacity falls under pulsed load.
+Chose for the baseline: Keystone 2462RB (AA) or 2468RB (AAA) in the enclosure with a gasketed door; sealed Bulgin BXS012 only if IP67 behind the panel is a real requirement and the length is acceptable. Cells themselves (alkaline or lithium AA/AAA) are consumables bought in France; no price verified here (the Octopart queries for Duracell/Energizer part numbers returned unrelated parts). A fresh AA alkaline cell has far more capacity than a AAA (capacity figures not verified here), so choose AA if runtime matters and the size fits.
 
 ## 5. Antenna and mechanics
 
@@ -99,10 +126,10 @@ Connector: BNC receptacle Amphenol RF 112404, EUR 2.57 @10 (Master) [V-OP]; SMA 
 
 | Option | Part | Size | Price | Notes |
 |---|---|---|---|---|
-| ABS handheld | Hammond 1593QBK | 4.4 x 2.6 x 1.1 in (~112 x 66 x 28 mm) | EUR 3.92 @10 (Hawk) [V-OP]; stock 1,056 | Fits a 1.28" display + PCB; tight with an 18650 (65 mm long) |
-| ABS soft-touch handheld | Hammond 1553DBK | 5.80 x 3.50 x 0.98 in (~147 x 89 x 25 mm) | EUR 6.59 @10 (Hawk) [V-OP]; stock 577 | Roomier, soft sides |
-| Small ABS | Hammond 1551KBK | 81 x 40 x 20 mm | EUR 1.65 @10 (Hawk) [V-OP] | Too small for 18650 + speaker; only a MCU/display module |
-| 3D print, MJF nylon / SLA / FDM | JLC3DP | "From $1.00" MJF PA12, 3 days; SLA "From $0.30", 2 days; FDM "From $1.00", 3 days ([jlc3dp.com](https://jlc3dp.com/)) | start prices only; real part price depends on volume (unverified) | Custom clamshell with holders for the tape-Yagi and 18650. At 15 pcs a self-owned FDM printer (PETG/ASA) is cheapest. No sealing verified (IP rating unverified) |
+| ABS handheld | Hammond 1593QBK | 4.4 x 2.6 x 1.1 in (~112 x 66 x 28 mm) | EUR 3.92 @10 (Hawk) [V-OP]; stock 1,056 | Fits a 1.28" display + PCB; 2 x AAA side by side (O10.5 x 44.5 mm each, Bulgin catalog) fit the 112 x 66 mm footprint on paper, internal dimensions not verified |
+| ABS soft-touch handheld | Hammond 1553DBK | 5.80 x 3.50 x 0.98 in (~147 x 89 x 25 mm) | EUR 6.59 @10 (Hawk) [V-OP]; stock 577 | Roomier, soft sides; more likely to take 2 x AA (O14.5 x 50.5 mm each) beside the PCB, internal dimensions not verified |
+| Small ABS | Hammond 1551KBK | 81 x 40 x 20 mm | EUR 1.65 @10 (Hawk) [V-OP] | Too small for cells + speaker; only a MCU/display module |
+| 3D print, MJF nylon / SLA / FDM | JLC3DP | "From $1.00" MJF PA12, 3 days; SLA "From $0.30", 2 days; FDM "From $1.00", 3 days ([jlc3dp.com](https://jlc3dp.com/)) | start prices only; real part price depends on volume (unverified) | Custom clamshell with holders for the tape-Yagi, the AA/AAA holder and a gasketed battery door. At 15 pcs a self-owned FDM printer (PETG/ASA) is cheapest. No sealing verified (IP rating unverified) |
 
 ## 6. PCB fabrication and assembly (10-15 boards)
 
@@ -115,25 +142,27 @@ Connector: BNC receptacle Amphenol RF 112404, EUR 2.57 @10 (Master) [V-OP]; SMA 
 
 Per-unit PCBA estimate for 15 units, excluding parts, JLCPCB Economic assembly. The fee table is now read from the [JLCPCB price page](https://jlcpcb.com/help/article/pcb-assembly-price) (details in section 10); the totals are my arithmetic: 10 extended part types and ~150 joints give $48 per run (~$3.20 per board); 15 extended types and ~200 joints give $65 (~$4.30 per board). Add the bare PCB (headline "From $2.00 / 5 pcs"; actual price for the real board size and 15 pcs not read, unverified), shipping and French import VAT/duty (section 10).
 
-## 7. Per-unit cost roll-up (excluding the RF front-end/demodulator)
+## 7. Per-unit cost roll-up (2 x AA/AAA power, excluding the RF front-end/demodulator)
 
-Currency mixed; EUR ~= USD at this precision. Prices at the ~10-unit break. RF receiver chain (mixer/IF/AM detector or SDR front-end) is **not included**: needs the RF architecture decision.
+Recomputed after the owner's power decision (no charger, protection or USB-C; boost converter instead of buck/LDO; headphone jack removed; battery door added). Currency mixed, EUR ~= USD at this precision; prices at the ~10-unit break from the sections above. The RF receiver chain (mixer/IF/AM detector or SDR front-end) is **not included**.
 
-| Block | Minimal (LED bar, piezo, RP2040) | Mid (memory LCD, speaker, STM32U083) |
-|---|---|---|
-| MCU (+ flash for RP2040) | 1.0 + ~0.5 flash | 2.9 |
-| Display | 3.0 (DC-10EWA) | 8.9 (LS013B7DH03) |
-| Audio (amp + speaker/buzzer + jack) | 0.3 + 1.9 + 0.7 = 2.9 | 0.3 + 5.6 + 0.7 = 6.6 |
-| Power (cell + holder + charger + protection + reg) | 8.3 + 3.8 + 0.7 + 0.2 + 0.4 = 13.4 | 8.3 + 3.8 + 0.7 + 0.2 + 1.3 = 14.3 |
-| Connector (BNC) | 2.6 | 2.6 |
-| Enclosure | 3.9 (1593QBK) or ~2 (own 3D print) | 6.6 (1553DBK) |
-| Passives, switches, USB-C connector, misc | ~3-5 (estimate) | ~3-5 (estimate) |
-| PCB + SMT assembly (JLCPCB, fees only; see section 10 for shipping/VAT) | ~4-8 | ~4-8 |
-| Channel switch + indicator (section 9) | ~1-3 | ~1-3 |
-| **Subtotal without antenna and RF** | **~36-43** | **~56-68** |
-| Antenna (DIY tape/aluminium Yagi, estimate) | ~15-35 | ~15-35 |
+| Block | Minimal (LED bar, buzzer, RP2040, AAA) | Mid (memory LCD, speaker, STM32U083, AA) | Mid with sealed Bulgin holder |
+|---|---|---|---|
+| MCU (+ flash for RP2040) | 1.0 + ~0.5 flash | 2.9 | 2.9 |
+| Display | 3.0 (DC-10EWA) | 8.9 (LS013B7DH03) | 8.9 |
+| Audio (amp + speaker/buzzer; no jack) | 0.3 + 1.9 = 2.2 | 0.3 + 5.6 = 5.9 | 5.9 |
+| Boost converter + inductor + diode + caps (+ supervisor in Mid) | ~0.7 (ME2108A33PG + 33 uH + Schottky + 100 uF tantalum: part prices other than the IC are estimates) | ~1.9 (TPS61097A-33 EUR 1.2 + ~0.3 passives + TPS3839 0.35) | 1.9 |
+| Battery holder / door | 1.6 (Keystone 2468RB) + ~1-3 door gasket (estimate) | 1.5 (2462RB) + ~1-3 door gasket (estimate) | 15.2 (BXS012/1, no extra door) |
+| Connector (BNC) | 2.6 | 2.6 | 2.6 |
+| Enclosure | 3.9 (1593QBK) | 6.6 (1553DBK) | 6.6 |
+| Passives, LEDs, misc (no USB-C) | ~2-4 (estimate) | ~2-4 (estimate) | ~2-4 |
+| PCB + SMT assembly fees (JLCPCB, section 10.7; bare PCB price unverified) | ~3-6 | ~3-6 | ~3-6 |
+| Channel switch + indicator (section 9) | ~1-3 | ~1-3 | ~1-3 |
+| **Subtotal without antenna and RF** | **~22-32** | **~37-47** | **~50-57** |
+| Antenna (DIY tape/aluminium Yagi, estimate) | ~15-35 | ~15-35 | ~15-35 |
+| **With antenna, before RF** | **~37-67** | **~52-82** | **~65-92** |
 
-Rough per-unit range: **about EUR/USD 50-100 per unit excluding the RF chain; add the RF front-end (unverified, depends on 02 architecture)**. Order-of-magnitude batch total for 15 units: ~EUR 750-1,500 before RF.
+Change from the 18650 plan: the 18650 power block (cell, holder, charger, protection, regulator, about EUR 13-14 per unit) becomes about EUR 3-6 per unit with unsealed holders, so the unit is roughly EUR 10 cheaper, minus cells (consumable, price unverified) and plus the door-gasket work. Rough per-unit range now: **about EUR/USD 37-92 per unit including a DIY antenna, excluding the RF chain**; batch of 15: roughly EUR 550-1,400 before RF.
 
 ## 8. Open items / not verified
 
@@ -143,6 +172,7 @@ Rough per-unit range: **about EUR/USD 50-100 per unit excluding the RF chain; ad
 - Any commercial 121.5 MHz directional antenna and tape-measure Yagi prices; Yagi dimensions must be tuned with a simulation (NEC / 4nec2) and a return-loss measurement.
 - Direct Mouser/Farnell/DigiKey prices (aggregator only).
 - LED segment current vs sunlight brightness; battery-life estimate needs the real current profile (RF chain + display + amp).
+- Power: boost converter ripple/noise near 121.5 MHz and audio-peak current must be measured; efficiency figures are graph readings; ME2108 vs TLV61220 clone silicon on LCSC unverified; LCSC codes for TPS61221 / TPS61097A / TPS3839 not found; AA/AAA cell prices; sealing test of any DIY door; whether a Hammond battery-compartment variant exists; a sealed 3.5 mm jack (dropped for now).
 
 ## 9. Two-channel UI: 121.500 MHz (real) / 121.375 MHz (exercise)
 
@@ -214,16 +244,15 @@ Worked example (my arithmetic, Economic, 15 boards): 10 extended types + ~150 jo
 | C2040 | RP2040 | Extended |
 | C97521 | W25Q128JVSIQ flash | **Basic** |
 | C113367 | PAM8302AASCR | Extended |
-| C424093 | MCP73831T-2ACI/OT | Extended |
-| C16581 | TP4056-42-ESOP8 | Extended |
-| C351410 / C32254 | DW01A / FS8205 | Extended / Extended |
-| C51118 | AP2112K-3.3TRG1 | Extended |
+| C236803 | ME2108A33PG boost | Extended |
+| C47117507 / C49208391 | TLV61220 second-source clones (Tech Public / MSKSEMI) | Extended / Extended |
+| C107856 | LTC3525ESC6-3.3#PBF | Extended |
 | C2838502 | ESP32-C3-MINI-1-N4 | Extended |
 | C190794 | NRF52840-QIAA-R | Extended |
 | C319012 / C431540 | slide switches SS-12D10L5 / MSK12C02 | Extended / Extended |
 | C1525, C25744, C15850, C19702, C14663 | 100 nF 0402, 10 k 0402, 10 uF 0805, 10 uF 0603, 100 nF 0603 | Basic (all five) |
 
-Practical consequence: typical BOM = ~8-12 extended types (MCU, flash if not basic, charger, protection x2, LDO/buck, amp, USB-C, switch, LED) = $25-37 per order. Standard 0402/0603 R/C are basic. Parts that are not in the JLC library need consigning or hand soldering.
+Practical consequence: with the charger, protection and USB-C parts gone, a typical BOM is ~3-6 extended types (MCU, boost converter, audio amp, optional SMD switch/supervisor) = about $9-18 per order. Standard 0402/0603 R/C are basic. Parts that are not in the JLC library need consigning or hand soldering.
 
 ### 10.3 Cheapest verified option per block (EU vs China)
 
@@ -236,11 +265,11 @@ Prices ex-VAT, 10-piece break unless noted. "Cheapest" is among options verified
 | ESP32-C3 module | LCSC C2838502 (N4) $2.79 [V-LCSC] | TME H4 variant EUR 2.43 @10 [V-OP] | roughly equal; EU avoids import charges |
 | STM32U083KCU6 | LCSC code not found | Farnell EUR 2.71 @10 [V-OP] | EU (only verified) |
 | Amp PAM8302A | LCSC $0.31 [V-LCSC] | TPA2005D1 Mouser EUR 0.79 [V-OP] (different part) | LCSC |
-| Charger MCP73831 | LCSC $0.66 [V-LCSC] | not checked | LCSC (only verified) |
-| LDO | LCSC AP2112K $0.13 @50 [V-LCSC] | MCP1700 EUR 0.35 @100 [V-OP]; TPS7A02 EUR 0.73 @10 | LCSC for price; TPS7A02 for 25 nA Iq |
+| Boost 3.3 V | LCSC ME2108A33PG $0.095 @5, $0.074 @50 [V-LCSC] (9 uA, 85 %) | TLV61220DBVR EUR 0.39 @1; TPS61221DCKR EUR 0.60 @1; TPS61097A-33DBVR EUR 1.20 @1 [V-OP] | LCSC ME2108 for price; TI parts for efficiency (LCSC TLV61220 clones are not TI) |
 | Toggle switch (glove-friendly) | AliExpress ~EUR 1.47 each (unverified IP) | C&K 7101SYCQE EUR 6.77 | AliExpress (quality/IP unverified) |
 | Bi-colour LED | not checked | WP59EGW Mouser EUR 0.28 @10 | EU (only verified) |
-| 18650 cell | do not buy from marketplaces (see 10.6) | NCR18650B TME EUR 5.33 @10 [V-OP] | EU |
+| Battery holder | not checked | Keystone 2462RB (AA) EUR 1.47 / 2468RB (AAA) EUR 1.61 @10 TME; Bulgin BXS012/1 sealed EUR 15.20 @10 TME [V-OP] | EU (only verified) |
+| AA/AAA cells | not recommended from marketplaces | buy branded cells locally; price unverified | EU |
 | BNC jack | not checked | Amphenol 112404 EUR 2.57 @10 [V-OP] | EU (only verified) |
 | Enclosure | JLC3DP "from $0.30 / $1.00" [jlc3dp.com] | Hammond 1593QBK EUR 3.92 @10 [V-OP] | 3D print if own printer; otherwise Hammond |
 | PCB + SMT | JLCPCB (section 10.1) | AISLER (section 6), not cost-comparable at 15 pcs | JLCPCB (EU assembly quote not obtained) |
@@ -266,29 +295,28 @@ Not verified / my reading:
 
 - Verified warning: the RTL-SDR Blog page says counterfeit dongles are sold under their brand on eBay and AliExpress, often below market price, using lower-quality components; their genuine products are sold via their webstore, Amazon, eBay and AliExpress official stores, and the V4L dongle is listed at $37.95 ($47.95 with the dipole kit) ([rtl-sdr.com](https://www.rtl-sdr.com/buy-rtl-sdr-dvb-t-dongles/)). A dongle is a possible RF-module reference but not a 121.5 MHz-specific design.
 - JLCPCB states its components are "100 % genuine, traceable from authorized distributors" (vendor claim, on its assembly page).
-- My recommendation (general practice, not sourced here): buy RF ICs, MCUs, charger/protection ICs and Li-ion cells only from LCSC, JLC's in-house library, or authorised distributors (Mouser, Farnell, DigiKey, TME); use AliExpress/Taobao-class for switches, LEDs, enclosures, cables and connectors, where a bad unit is cheap and detectable on the bench; test a sample of every marketplace RF module (noise floor, sensitivity) before building 15. Do not buy 18650 cells on marketplaces (overstated capacity is common, unverified here), and note that air shipping of lithium cells is restricted (dangerous goods rules, unverified for the specific carriers).
+- My recommendation (general practice, not sourced here): buy RF ICs, MCUs, boost/power ICs and batteries only from LCSC, JLC's in-house library, or authorised distributors (Mouser, Farnell, DigiKey, TME); use AliExpress/Taobao-class for switches, LEDs, enclosures, cables and connectors, where a bad unit is cheap and detectable on the bench; test a sample of every marketplace RF module (noise floor, sensitivity) before building 15. Do not buy AA/AAA cells on marketplaces (overstated capacity is common, unverified here); buy branded cells locally. Clone ICs: LCSC lists the TLV61220 under Tech Public and MSKSEMI part numbers (and MSMCP1640T-I/CHY, a MSKSEMI part named after the Microchip MCP1640): pin-compatible second sources, not the original silicon, so test Iq, start-up voltage and ripple on a sample before building 15 (specs unverified). The genuine Microne ME2108A33PG is a different design (non-synchronous PFM).
 - Taobao: its search page returned an empty 40 kB shell here, so no Taobao price is verified; use an agent service only for non-RF accessories.
 
-### 10.7 Basic/Extended fees for the current recommended part list (RF chain excluded)
+### 10.7 Basic/Extended fees for the current recommended part list (2 x AA/AAA power, RF chain excluded)
 
-Part list assumed (RP2040 variant of section 1; swap the MCU row if STM32U083 is chosen, its LCSC code was not found, so its JLC class is unverified). JLC class read from jlcpcb.com/partdetail on 2026-12-13.
+Part list assumed (RP2040 variant of section 1; swap the MCU row if STM32U083 is chosen, its LCSC code was not found, so its JLC class is unverified). JLC class read from jlcpcb.com/partdetail on 2026-12-13. Charger, protection, USB-C and LDO rows from the earlier 18650 plan are removed.
 
-| Function | Part (LCSC #) | JLC class | LCSC price @10 [V-LCSC] | Placed by JLC? |
+| Function | Part (LCSC #) | JLC class | LCSC price [V-LCSC] | Placed by JLC? |
 |---|---|---|---|---|
-| MCU | RP2040 (C2040) | Extended | $1.01 | yes (LQFN-56, X-ray applies) |
-| Flash | W25Q128JVSIQ (C97521) | **Basic** | $1.83 | yes (16 MB is oversized; a smaller flash would be cheaper, unverified) |
+| MCU | RP2040 (C2040) | Extended | $1.01 @10 | yes (LQFN-56, X-ray applies) |
+| Flash | W25Q128JVSIQ (C97521) | **Basic** | $1.83 @10 | yes (16 MB is oversized; a smaller flash would be cheaper, unverified) |
 | Crystal 12 MHz | X322512MSB4SI (C9002) | **Basic** | $0.09 @5 | yes |
-| USB-C | TYPE-C-31-M-12 (C165948) | Extended | $0.19 @5 | yes |
-| Charger | MCP73831T-2ACI/OT (C424093) | Extended | $0.66 | yes |
-| Protection | DW01A (C351410) + FS8205 (C32254) | Extended + Extended | $0.025 + $0.18 | yes; **FS8205 showed stock 0** at fetch time, find a substitute |
-| 3.3 V LDO | AP2112K-3.3TRG1 (C51118) | Extended | $0.17 @5 | yes |
-| Audio amp | PAM8302AASCR (C113367) | Extended | $0.31 | yes |
-| Misc. basic | 0402/0603 R/C (C1525, C25744, C14663...), red 0805 LED NCD0805R1 (C84256), AO3400A (C20917), SS34 (C8678) | Basic | cents | yes |
-| Channel switch (panel slide), BNC, speaker, 18650 holder, 7-seg, bi-colour LED | EU/AliExpress parts (sections 3-5, 9) | not in the JLC library | n/a | no: hand-solder ($3.58 per order at JLC, or solder yourself) |
+| Boost 3.3 V | ME2108A33PG (C236803) | Extended | $0.095 @5 | yes (SOT-89-3) |
+| Schottky diode | SS34 (C8678) | **Basic** | $0.035 @20 | yes |
+| Audio amp | PAM8302AASCR (C113367) | Extended | $0.31 @10 | yes |
+| Misc. basic | 0402/0603 R/C (C1525, C25744, C14663...), red 0805 LED NCD0805R1 (C84256), AO3400A (C20917) | Basic | cents | yes |
+| Inductor 33 uH, 100 uF tantalum | not looked up (LCSC codes unverified) | unknown | unverified | check before ordering; if Extended each type adds $3.07 |
+| Channel switch (panel slide), BNC, speaker, battery holder, 7-seg, bi-colour LED, buzzer | EU/AliExpress parts (sections 3-5, 9) | not in the JLC library | n/a | no: hand-solder ($3.58 per order at JLC, or solder yourself) |
 
-Fees for 15 boards, JLCPCB Economic (my arithmetic on the section 10.1 table): 7 extended types x $3.07 = $21.49; setup $8.18; stencil $1.53; ~130 joints x 15 x $0.0016 = $3.12; hand-soldering $3.58; confirm placement $0.45; X-ray on the QFN MCU 15 x $0.82 = $12.30. Total ~$50.65, about **$3.40 per board**; without the X-ray line (if the MCU were not a QFN) ~$38.35, $2.55 per board. LCSC parts on the list above sum to ~$4.5 per board. The RF front-end parts (not yet chosen) will add extended types at $3.07 each and probably more X-ray lines.
+Fees for 15 boards, JLCPCB Economic (my arithmetic on the section 10.1 table): 3 extended types (RP2040, ME2108A33PG, PAM8302A) x $3.07 = $9.21; setup $8.18; stencil $1.53; ~110 joints x 15 x $0.0016 = $2.64; hand-soldering $3.58; confirm placement $0.45; X-ray on the QFN MCU 15 x $0.82 = $12.30. Total ~$37.89, about **$2.50 per board** (was $3.40 with the charger, protection, USB-C and LDO parts); without the X-ray line ~$25.59, $1.70 per board. LCSC parts on the list sum to about $3.9 per board (RP2040 1.01 + flash 1.83 + crystal 0.09 + boost 0.10 + diode 0.04 + amp 0.31 + passives about 0.5). An inductor and tantalum capacitor type that is Extended would add $3.07 each per run. The RF front-end parts (not yet chosen) will add extended types and probably more X-ray lines.
 
-Delivery to France and customs/VAT for this order: see sections 10.4 and 10.5 (delivery unverified; verified rules there). Rough size: ~15 x ($3.4 fees + $4.5 LCSC parts + $2-5 bare PCB, unverified) = $150-190 for the JLC/LCSC portion alone, which is near the EUR 150 line (value of the whole parcel, including shipping, decides which tariff rule applies; confirm with the carrier). Having JLCPCB source the LCSC parts inside the assembly order means one parcel, versus a separate LCSC parts parcel that would carry its own handling fee.
+Delivery to France and customs/VAT for this order: see sections 10.4 and 10.5 (delivery unverified; verified rules there). Rough size: about 15 x ($2.5 fees + $3.9 LCSC parts + $2-5 bare PCB, unverified) = $125-175 for the JLC/LCSC portion alone, close to the EUR 150 line (value of the whole parcel, including shipping, decides which tariff rule applies; confirm with the carrier). Having JLCPCB source the LCSC parts inside the assembly order means one parcel, versus a separate LCSC parts parcel that would carry its own handling fee.
 
 ## 11. Display ranking against the channel-banner requirement
 
