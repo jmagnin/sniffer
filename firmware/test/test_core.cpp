@@ -75,9 +75,23 @@ static void filter_reset_clears_the_stale_value() {
   f.reset();
   CHECK(!f.has_value());
   CHECK(f.value() == 0.0f);
+  f.update(30.0f); f.update(30.0f);
+  CHECK(!f.has_value());            // needs a 3-sample majority
   f.update(30.0f);
   CHECK(f.has_value());
   CHECK(f.value() == 30.0f);
+}
+static void filter_spike_right_after_reset_does_not_seed_the_output() {
+  RssiFilter f;
+  f.update(40.0f);
+  CHECK(!f.has_value());
+  f.update(120.0f);                 // spike on the second sample
+  CHECK(!f.has_value());
+  f.update(40.0f);
+  CHECK(f.has_value());
+  CHECK(f.value() == 40.0f);        // median of {40,120,40}
+  for (int i = 0; i < 5; ++i) f.update(40.0f);
+  CHECK(f.value() < 41.0f);
 }
 
 // ---------- AutoRange ----------
@@ -165,6 +179,18 @@ static void autorange_double_reset_keeps_the_settling_window() {
   CHECK(!ar.reset(300030));                        // step 2: new channel commits, no move
   CHECK(!ar.update(127.0f, 300040).valid);         // transition still settling
   CHECK(ar.update(40.0f, 300100).valid);
+}
+static void autorange_dropout_restarts_the_dwell() {
+  AutoRange ar;
+  run_ranger(ar, 90.0f, 100);
+  std::uint8_t high = ar.range();
+  CHECK(high >= 1);
+  std::uint32_t t = 100000;
+  ar.update(5.0f, t);                              // one weak reading
+  for (int i = 1; i <= 100; ++i) ar.update(std::nanf(""), t + 20 * i);  // 2 s of dropouts
+  AutoRangeResult r = ar.update(5.0f, t + 2020);   // weak again: dwell must restart
+  CHECK(!r.range_changed);
+  CHECK(ar.range() == high);
 }
 static void autorange_rejects_unusable_loss_tables() {
   AutoRange ar;
@@ -492,11 +518,13 @@ int main() {
   RUN(filter_attacks_faster_than_it_releases);
   RUN(filter_response_in_seconds_does_not_depend_on_sample_rate);
   RUN(filter_reset_clears_the_stale_value);
+  RUN(filter_spike_right_after_reset_does_not_seed_the_output);
   RUN(autorange_steps_up_on_strong_signal_and_compensates);
   RUN(autorange_uses_the_calibrated_loss_of_each_range);
   RUN(autorange_marks_samples_invalid_until_settled_at_any_rate);
   RUN(autorange_reset_from_nonzero_range_requests_hardware_and_settles);
   RUN(autorange_double_reset_keeps_the_settling_window);
+  RUN(autorange_dropout_restarts_the_dwell);
   RUN(autorange_rejects_unusable_loss_tables);
   RUN(autorange_ignores_non_finite_rssi);
   RUN(autorange_does_not_chatter_at_window_edge);

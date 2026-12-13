@@ -80,7 +80,12 @@ class AutoRange {
   // Samples within settle_ms of a change come back with valid == false and must
   // not feed the peak, tone or display, whatever the sampling interval is.
   AutoRangeResult update(float raw_db, std::uint32_t now_ms) {
-    if (!std::isfinite(raw_db)) return {0.0f, false, false, false, false};  // missing reading: no state change
+    if (!std::isfinite(raw_db)) {
+      // Missing reading: the dwell evidence is no longer continuous, so restart
+      // it. The hardware range and the settling/pause timers are left alone.
+      up_active_ = down_active_ = false;
+      return {0.0f, false, false, false, false};
+    }
     const float uncapped = raw_db + attenuation_db();
     const float level = uncapped < max_level_db() ? uncapped : max_level_db();
     const bool over = range_ >= max_range_ && raw_db > cfg_.high_db;

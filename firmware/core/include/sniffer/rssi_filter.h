@@ -29,15 +29,20 @@ class RssiFilter {
     primed_ = false;
   }
 
-  // False after construction or reset() until the first sample arrives, so a
+  // False after construction or reset() until three samples have arrived, so a
   // display or tone consumer never shows a stale level from before a reset.
   bool has_value() const { return primed_; }
 
-  // Feed one sample (dB, any consistent unit); returns the filtered value.
+  // Feed one sample (dB, any consistent unit); returns the filtered value (0 and
+  // has_value() == false during the first two samples after construction/reset).
   float update(float sample_db) {
     ring_[head_] = sample_db;
     head_ = (head_ + 1) % ring_.size();
     if (count_ < ring_.size()) ++count_;
+
+    // Warm-up: publish nothing until a 3-sample majority exists, so one spike
+    // right after a reset can never seed the output (has_value() stays false).
+    if (count_ < 3) return y_;
 
     std::array<float, 5> tmp = ring_;
     std::sort(tmp.begin(), tmp.begin() + count_);
