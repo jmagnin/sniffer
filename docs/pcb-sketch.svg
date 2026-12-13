@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="800" viewBox="0 0 1180 800" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1180" height="800" fill="#ffffff"/>
+  <text x="30" y="34" font-size="20" font-weight="bold">SATER 121.5 / 121.375 MHz sniffer: PCB placement sketch (v0, top side)</text>
+  <text x="30" y="56" font-size="12" fill="#a00">Conceptual only: RF chip not chosen yet, part outlines are placeholders (marked ?). Not a layout.</text>
+
+  <g transform="translate(110,100) scale(7)" stroke-linejoin="round">
+    <!-- enclosure envelope 100x100 -->
+    <rect x="-5" y="-5" width="100" height="100" rx="4" fill="#f4f4f4" stroke="#555" stroke-width="0.25" stroke-dasharray="1.2 0.8"/>
+    <text x="-3.6" y="-1.6" font-size="2" fill="#555">Enclosure envelope 100 x 100 mm (max)</text>
+    <!-- gasket keep-out -->
+    <rect x="-0.5" y="-0.5" width="91" height="91" fill="none" stroke="#c60" stroke-width="0.2" stroke-dasharray="0.8 0.6"/>
+    <!-- PCB -->
+    <rect x="0" y="0" width="90" height="90" rx="2" fill="#2f7d4a" stroke="#14452a" stroke-width="0.3"/>
+    <!-- mounting holes -->
+    <g fill="#fff" stroke="#14452a" stroke-width="0.2">
+      <circle cx="4" cy="4" r="1.3"/><circle cx="86" cy="4" r="1.3"/>
+      <circle cx="4" cy="86" r="1.3"/><circle cx="86" cy="86" r="1.3"/>
+    </g>
+
+    <!-- display -->
+    <rect x="9" y="8" width="45" height="38" fill="#222" stroke="#000" stroke-width="0.25"/>
+    <rect x="9" y="8" width="45" height="9.5" fill="#bbb"/>
+    <text x="31.5" y="14.2" font-size="3.2" text-anchor="middle" font-weight="bold" fill="#000">REEL 121.500 | EXO 121.375</text>
+    <text x="31.5" y="21.6" font-size="2.1" text-anchor="middle" fill="#ddd">channel banner (top quarter, always on)</text>
+    <rect x="12" y="25" width="30" height="5" fill="#777"/><rect x="12" y="25" width="18" height="5" fill="#eee"/>
+    <text x="31.5" y="35" font-size="2.1" text-anchor="middle" fill="#ddd">bar graph + peak tick</text>
+    <text x="31.5" y="42" font-size="2.1" text-anchor="middle" fill="#ddd">memory LCD (?) dims</text>
+
+    <!-- RF shield can -->
+    <rect x="58" y="7" width="28" height="30" fill="#b8b8b8" stroke="#444" stroke-width="0.25"/>
+    <text x="72" y="12" font-size="2.4" text-anchor="middle" font-weight="bold">RF shield can</text>
+    <rect x="60" y="14" width="7" height="5" fill="#e8c" stroke="#444" stroke-width="0.15"/><text x="63.5" y="17.4" font-size="1.6" text-anchor="middle">ATT</text>
+    <rect x="68.5" y="14" width="7" height="5" fill="#e8c" stroke="#444" stroke-width="0.15"/><text x="72" y="17.4" font-size="1.6" text-anchor="middle">LNA/BPF</text>
+    <rect x="77" y="14" width="7" height="8" fill="#6ae" stroke="#444" stroke-width="0.15"/><text x="80.5" y="19" font-size="1.6" text-anchor="middle">RX ?</text>
+    <rect x="60" y="24" width="10" height="6" fill="#fd6" stroke="#444" stroke-width="0.15"/><text x="65" y="27.6" font-size="1.6" text-anchor="middle">LO/synth ?</text>
+    <text x="72" y="34.6" font-size="1.7" text-anchor="middle">ATT = switched steps, ~100 dB range</text>
+    <!-- BNC -->
+    <rect x="83.5" y="-4" width="6" height="9" fill="#d8b04a" stroke="#555" stroke-width="0.2"/>
+    <text x="86.5" y="2.4" font-size="1.7" text-anchor="middle">BNC</text>
+    <text x="86.5" y="-5.6" font-size="1.7" text-anchor="middle" fill="#333">antenna, sealed</text>
+
+    <!-- channel switch on right edge -->
+    <rect x="86" y="40" width="7" height="12" fill="#ddd" stroke="#333" stroke-width="0.25"/>
+    <text x="89.5" y="47.5" font-size="1.7" text-anchor="middle" transform="rotate(90 89.5 46)">CH SWITCH</text>
+    <text x="75" y="42.6" font-size="1.7" text-anchor="middle" fill="#fff">2-pos slide, detent</text>
+    <text x="75" y="44.6" font-size="1.7" text-anchor="middle" fill="#fff">recessed, side-mounted</text>
+
+    <!-- buttons -->
+    <g fill="#eee" stroke="#333" stroke-width="0.2">
+      <rect x="14" y="51" width="9" height="7" rx="1"/><rect x="29" y="51" width="9" height="7" rx="1"/><rect x="44" y="51" width="9" height="7" rx="1"/>
+    </g>
+    <g font-size="1.9" text-anchor="middle">
+      <text x="18.5" y="55.6">POWER</text><text x="33.5" y="55.6">AUDIO</text><text x="48.5" y="55.6">MARK</text>
+    </g>
+    <text x="33.5" y="61" font-size="1.7" text-anchor="middle" fill="#fff">3 buttons, glove-sized caps on the lid</text>
+
+    <!-- speaker -->
+    <circle cx="14" cy="75" r="10" fill="#444" stroke="#111" stroke-width="0.25"/>
+    <circle cx="14" cy="75" r="5.5" fill="#222"/>
+    <text x="14" y="75.6" font-size="2" text-anchor="middle" fill="#fff">SPK</text>
+    <text x="14" y="89.2" font-size="1.7" text-anchor="middle" fill="#fff">20 mm, vent membrane</text>
+
+    <!-- MCU -->
+    <rect x="30" y="66" width="10" height="10" fill="#222" stroke="#000" stroke-width="0.2"/>
+    <text x="35" y="71.6" font-size="1.9" text-anchor="middle" fill="#fff">MCU ?</text>
+    <rect x="30" y="79" width="9" height="5" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="34.5" y="82.4" font-size="1.6" text-anchor="middle">AUDIO AMP</text>
+
+    <!-- power -->
+    <rect x="46" y="66" width="12" height="7" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="52" y="70.4" font-size="1.6" text-anchor="middle">CHG + PROT</text>
+    <rect x="46" y="76" width="12" height="7" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="52" y="80.4" font-size="1.6" text-anchor="middle">BUCK/LDO</text>
+
+    <!-- connectors on bottom edge -->
+    <rect x="62" y="84" width="9" height="8" fill="#ccc" stroke="#333" stroke-width="0.2"/><text x="66.5" y="88.6" font-size="1.7" text-anchor="middle">3.5 jack ?</text>
+    <rect x="74" y="84" width="9" height="8" fill="#ccc" stroke="#333" stroke-width="0.2"/><text x="78.5" y="88.6" font-size="1.7" text-anchor="middle">USB-C ?</text>
+
+    <!-- battery on underside -->
+    <rect x="5" y="65" width="80" height="20.5" rx="2" fill="none" stroke="#fd0" stroke-width="0.35" stroke-dasharray="1.4 0.8"/>
+    <text x="72" y="63.8" font-size="1.8" text-anchor="middle" fill="#fd0">18650 holder on BACK side (about 77 x 20 mm ?)</text>
+
+    <!-- dimension lines -->
+    <g stroke="#000" stroke-width="0.2" fill="none"><path d="M0 98 H90"/><path d="M0 97 V99"/><path d="M90 97 V99"/><path d="M-9 0 V90"/><path d="M-10 0 H-8"/><path d="M-10 90 H-8"/></g>
+    <text x="45" y="97.2" font-size="2.2" text-anchor="middle">90 mm (PCB)</text>
+    <text x="-10.5" y="45" font-size="2.2" text-anchor="middle" transform="rotate(-90 -10.5 45)">90 mm (PCB)</text>
+  </g>
+
+  <!-- legend -->
+  <g transform="translate(850,100)" font-size="13">
+    <text font-weight="bold" font-size="15">Design intent</text>
+    <text y="26">- PCB 90 x 90 mm in a 100 x 100 mm envelope.</text>
+    <text y="46">- RF block isolated top-right, next to the</text>
+    <text y="62">  antenna connector, in a shield can.</text>
+    <text y="82">- Switching noise (MCU, buck, charger) kept</text>
+    <text y="98">  at the opposite end from the RF.</text>
+    <text y="118">- Display, buttons, channel switch on the front.</text>
+    <text y="138">- 18650 on the back: cell is not in the</text>
+    <text y="154">  way of the top-side parts.</text>
+    <text y="178" font-weight="bold" font-size="15">Waterproofing (to verify)</text>
+    <text y="204">- Gasket groove, orange dashed line.</text>
+    <text y="224">- Sealed BNC, sealed slide switch, sealed</text>
+    <text y="240">  button caps.</text>
+    <text y="260">- Speaker behind a vent membrane.</text>
+    <text y="280">- USB-C and jack under a screw cap, or drop</text>
+    <text y="296">  both and charge by an external contact.</text>
+    <text y="320" font-weight="bold" font-size="15">Open</text>
+    <text y="346">- All outlines marked ? are unverified.</text>
+    <text y="366">- 18650 height + display stack must fit</text>
+    <text y="382">  the enclosure depth (not yet checked).</text>
+  </g>
+</svg>
