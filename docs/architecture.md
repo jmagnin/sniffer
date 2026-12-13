@@ -1,6 +1,6 @@
 # YotasaweSniffer architecture decision v0: SATER 121.5 / 121.375 MHz sniffer
 
-Status: **proposal, nothing bench-tested**. Inputs: `research/01..04`, `pcb-sketch.svg`.
+Status: **proposal, nothing bench-tested**. Inputs: `research/01..04`, `block-schematic.svg`, `pcb-sketch.svg`, `power-budget.md`.
 Facts that come only from secondary sources or from the project owner are marked **[U]** (unverified).
 
 ## Requirements (from the owner)
@@ -21,9 +21,9 @@ Facts that come only from secondary sources or from the project owner are marked
 | 6 | **UX: 3 buttons (POWER, AUDIO, MARK), no menus**, auto-ranging, pitch tone | Gloves, rain, stress. See `research/04-firmware-ux.md`. | High |
 | 7 | **Firmware: PlatformIO, portable C++17 `core/` library tested on the host** | Volunteer-maintainable. Detector only labels (ELT/EXO vs CARRIER), never mutes a carrier. | Medium (judgment call) |
 | 8 | **Antenna: external 3-element Yagi on BNC** | Lambda/2 is 1.23 m, so the antenna cannot live inside a 10 cm box. Starting dimensions come from the VK3YNG manual (p.17, VK3VT-based, 10 mm aluminium tube): elements 1237 / 1178 / 1118 mm, spacing 373 mm, boom about 0.75 m. A tape-measure version must be re-tuned, because those dimensions are for tube. | Medium. Build, measure SWR, tune. |
-| 9 | **Form factor: 90 x 90 mm PCB in a 100 x 100 mm sealed case**, RF in a shield can near the BNC, 18650 on the back | See `pcb-sketch.svg`. Keeps switching noise away from the RF. | Concept only. Depth stack unchecked. |
+| 9 | **Form factor: 90 x 90 mm PCB in a 100 x 100 mm sealed case**, RF in a shield can near the BNC, 2 x AA on the back | See `pcb-sketch.svg`. Keeps switching noise away from the RF. | Concept only. Depth stack unchecked. |
 | 10 | **Sourcing: JLCPCB Economic assembly + LCSC for RF ICs and MCU, EU for cells and switches** | RF chips from marketplaces are a counterfeit risk. Keep 25-30% spares and receive-test each lot. | High |
-| 12 | **Power: 2 x AA or AAA cells** (owner decision), with a boost converter to a regulated 3.3 V rail, no charger, no charge port | Cells are swappable in the field. No USB-C removes the weakest waterproofing point and frees the back of the board. A sealed battery door with an O-ring replaces the connector. Boost part not chosen yet. AAA gives less capacity than AA (typical alkaline ratio is our assumption **[U]**), so expect much shorter life on AAA. | Medium. Recompute life with the real boost efficiency. |
+| 12 | **Power: 2 x AA baseline (AAA allowed but about 2.5x shorter life)** (owner allows AA or AAA), with a boost converter to a regulated 3.3 V rail, no charger, no charge port | Cells are swappable in the field. No USB-C removes the weakest waterproofing point and frees the back of the board. A sealed battery door with an O-ring replaces the connector. Boost part not chosen yet. AAA gives less capacity than AA (typical alkaline ratio is our assumption **[U]**), so expect much shorter life on AAA. | Medium. Recompute life with the real boost efficiency. |
 | 11 | **MCU: low-power STM32 (STM32U083 was the BOM pick, no LCSC code found)** | Datasheet Stop 2 825 nA. ESP32 rejected: 2.4 GHz radio next to the receiver. Final pick depends on JLCPCB stock. | Open |
 
 ## Budget (excluding the RF front end beyond Si4732)
@@ -33,7 +33,10 @@ Facts that come only from secondary sources or from the project owner are marked
 - Customs and VAT on China orders are unresolved. Budget +30% on goods value.
 
 ## Battery estimate
-About 21.5 mA at 3.3 V gives roughly 54-90 h on 2xAA (31-51 h worst case). Every figure is an assumption except the nRF52840 datasheet numbers; recompute with the final BOM. The RF front end and speaker dominate, so MCU sleep tuning matters little.
+See `power-budget.md` (reproducible with `tools/power_budget.py`). It is a model, not a measurement. With datasheet-backed and assumed loads,
+**2 x AA gives about 45 h at normal audio with a zero-current LNA, and about 23 h with a 30 mA LNA. 2 x AAA gives about 18 h and 9 h.**
+So **AA is the baseline** and AAA is not recommended. The LNA bias current is unknown and decides whether a 24 h target is met.
+The earlier 54-90 h figure in `research/04-firmware-ux.md` is superseded.
 
 ## Top risks, in order
 1. **R1 is untested.** Usable RSSI window under the Si4732 AGC, converter image rejection and phase noise, and IF feedthrough: an IF near 21.5 MHz sits in an HF broadcast band (flagged in `research/02`). Mitigation: bench prototype with a signal generator before any PCB order.
@@ -45,13 +48,14 @@ About 21.5 mA at 3.3 V gives roughly 54-90 h on 2xAA (31-51 h worst case). Every
 
 ## Next steps
 1. Bench prototype of R1 (LNA/BPF, mixer, fixed 100 MHz oscillator, Si4732 dev board). Measure RSSI versus level, AGC behaviour, retune time, image rejection.
-2. Ask the departmental ADRASEC what direction-finding kit they use and get a recording of a 121.375 MHz exercise beacon.
-3. Simulate and tune the Yagi. Build one and measure SWR.
-4. Pick the MCU from JLCPCB stock, then draw the schematic and layout in KiCad.
-5. Write the `core/` firmware library and host tests (signal filtering, auto-ranging, detector, channel state).
-6. Build 2-3 prototypes, field-test bearing accuracy, then order the batch of 10-15.
+2. Measure the LNA bias current and the real draw of the receiver chain on a current meter (it decides battery life, see `power-budget.md`).
+3. Ask the departmental ADRASEC what direction-finding kit they use and get a recording of a 121.375 MHz exercise beacon.
+4. Simulate and tune the Yagi. Build one and measure SWR.
+5. Pick the MCU from JLCPCB stock, then draw the schematic and layout in KiCad.
+6. Wire the `core/` library to hardware drivers (done: the core logic and host tests).
+7. Build 2-3 prototypes, field-test bearing accuracy, then order the batch of 10-15.
 
 ## Owner decisions (2026-12-13)
-- **Battery:** 2 x AA or AAA cells. Consequences: boost converter to 3.3 V, no charger or USB-C, 18650 holder and its protection parts are dropped from the BOM, and `pcb-sketch.svg` needs a redraw (cell holder instead of the 18650 on the back, no USB-C).
+- **Battery:** 2 x AA or AAA cells. Consequences: boost converter to 3.3 V, no charger or USB-C, 18650 holder and its protection parts are dropped from the BOM, and `pcb-sketch.svg` was redrawn for 2 x AA with no USB-C.
 - **Name:** YotasaweSniffer.
 - **Licence:** MIT for firmware and hardware files (see `../LICENSE`). Note: the open ARDF design we studied uses CERN-OHL-P-2.0, which is separate and only a reference.

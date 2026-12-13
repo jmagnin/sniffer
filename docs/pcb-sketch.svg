@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="800" viewBox="0 0 1180 800" font-family="Helvetica, Arial, sans-serif">
   <rect width="1180" height="800" fill="#ffffff"/>
-  <text x="30" y="34" font-size="20" font-weight="bold">SATER 121.5 / 121.375 MHz sniffer: PCB placement sketch (v0, top side)</text>
+  <text x="30" y="34" font-size="20" font-weight="bold">SATER 121.5 / 121.375 MHz sniffer: PCB placement sketch (v1, top side, 2 x AA)</text>
   <text x="30" y="56" font-size="12" fill="#a00">Conceptual only: RF chip not chosen yet, part outlines are placeholders (marked ?). Not a layout.</text>
 
   <g transform="translate(110,100) scale(7)" stroke-linejoin="round">
@@ -66,16 +66,17 @@
     <rect x="30" y="79" width="9" height="5" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="34.5" y="82.4" font-size="1.6" text-anchor="middle">AUDIO AMP</text>
 
     <!-- power -->
-    <rect x="46" y="66" width="12" height="7" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="52" y="70.4" font-size="1.6" text-anchor="middle">CHG + PROT</text>
-    <rect x="46" y="76" width="12" height="7" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="52" y="80.4" font-size="1.6" text-anchor="middle">BUCK/LDO</text>
+    <rect x="46" y="66" width="12" height="7" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="52" y="70.4" font-size="1.6" text-anchor="middle">BUCK-BOOST ?</text>
+    <rect x="46" y="76" width="12" height="7" fill="#a85" stroke="#333" stroke-width="0.15"/><text x="52" y="80.4" font-size="1.6" text-anchor="middle">L, C, VBAT sense</text>
 
-    <!-- connectors on bottom edge -->
-    <rect x="62" y="84" width="9" height="8" fill="#ccc" stroke="#333" stroke-width="0.2"/><text x="66.5" y="88.6" font-size="1.7" text-anchor="middle">3.5 jack ?</text>
-    <rect x="74" y="84" width="9" height="8" fill="#ccc" stroke="#333" stroke-width="0.2"/><text x="78.5" y="88.6" font-size="1.7" text-anchor="middle">USB-C ?</text>
+    <!-- no USB-C, no jack: sealed -->
+    <text x="76" y="87.8" font-size="1.7" text-anchor="middle" fill="#fff">no USB-C, no jack</text>
 
-    <!-- battery on underside -->
-    <rect x="5" y="65" width="80" height="20.5" rx="2" fill="none" stroke="#fd0" stroke-width="0.35" stroke-dasharray="1.4 0.8"/>
-    <text x="72" y="63.8" font-size="1.8" text-anchor="middle" fill="#fd0">18650 holder on BACK side (about 77 x 20 mm ?)</text>
+    <!-- battery on underside: 2 x AA side by side, O-ring door -->
+    <rect x="24" y="55" width="60" height="34" rx="2" fill="none" stroke="#fd0" stroke-width="0.35" stroke-dasharray="1.4 0.8"/>
+    <rect x="27" y="58" width="50.5" height="14.5" rx="7" fill="none" stroke="#fd0" stroke-width="0.25"/>
+    <rect x="27" y="73" width="50.5" height="14.5" rx="7" fill="none" stroke="#fd0" stroke-width="0.25"/>
+    <text x="54" y="93.2" font-size="1.8" text-anchor="middle" fill="#a60">Yellow (back side): 2 x AA, about 60 x 34 mm ?, O-ring door</text>
 
     <!-- dimension lines -->
     <g stroke="#000" stroke-width="0.2" fill="none"><path d="M0 98 H90"/><path d="M0 97 V99"/><path d="M90 97 V99"/><path d="M-9 0 V90"/><path d="M-10 0 H-8"/><path d="M-10 90 H-8"/></g>
@@ -89,21 +90,21 @@
     <text y="26">- PCB 90 x 90 mm in a 100 x 100 mm envelope.</text>
     <text y="46">- RF block isolated top-right, next to the</text>
     <text y="62">  antenna connector, in a shield can.</text>
-    <text y="82">- Switching noise (MCU, buck, charger) kept</text>
+    <text y="82">- Switching noise (MCU, buck-boost) kept</text>
     <text y="98">  at the opposite end from the RF.</text>
     <text y="118">- Display, buttons, channel switch on the front.</text>
-    <text y="138">- 18650 on the back: cell is not in the</text>
-    <text y="154">  way of the top-side parts.</text>
+    <text y="138">- 2 x AA on the back, swappable in the field.</text>
+    <text y="154">  Chosen over AAA: see docs/power-budget.md.</text>
     <text y="178" font-weight="bold" font-size="15">Waterproofing (to verify)</text>
     <text y="204">- Gasket groove, orange dashed line.</text>
     <text y="224">- Sealed BNC, sealed slide switch, sealed</text>
     <text y="240">  button caps.</text>
     <text y="260">- Speaker behind a vent membrane.</text>
-    <text y="280">- USB-C and jack under a screw cap, or drop</text>
-    <text y="296">  both and charge by an external contact.</text>
+    <text y="280">- No USB-C and no jack: nothing to seal but</text>
+    <text y="296">  the battery door (O-ring) and the BNC.</text>
     <text y="320" font-weight="bold" font-size="15">Open</text>
     <text y="346">- All outlines marked ? are unverified.</text>
-    <text y="366">- 18650 height + display stack must fit</text>
+    <text y="366">- Cells + display stack + speaker must fit</text>
     <text y="382">  the enclosure depth (not yet checked).</text>
   </g>
 </svg>
