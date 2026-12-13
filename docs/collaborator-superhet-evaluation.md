@@ -2,7 +2,7 @@
 
 Proposal (French, from a collaborator of the owner): input stage with two coupled tuned circuits and a "PGA103" amplifier, ADE-1 mixer, 3-crystal IF
 filter at 18 or 30 MHz, AD8307 detector, buffer and LM386 audio amplifier, Si5351 local oscillator driven by an ESP32-C6 that also reads the RSSI.
-A follow-up remark: a supradyne mix (IF above the signal) would give better image rejection.
+A follow-up remark: a supradyne mix would give better image rejection (supradyne taken as LO above the signal, LO = RF + IF; see the corrected section below).
 
 Method: parts checked against datasheets by separate analysts, RF-architecture and power analyses, then an adversarial re-check of every claim.
 Energy figures are model outputs (`tools/power_budget.py`), **not measurements**. Prices and stock are snapshots and are unverified.
@@ -39,12 +39,26 @@ Because battery life is a top priority, R3 is the worse choice on power.
 - Add the **IF gain the proposal omits**, about 30-55 dB, between the crystal filter and the detector. Its current is an assumption.
 - Use a **12-16 kHz** 3-crystal filter: an LO error of 20 ppm is 1.8-3.0 kHz, so a few-kHz filter would lose the signal. A TCXO or a calibration step is needed.
 
-## Supradyne question
-A supradyne (IF above the signal) puts the image far away, but narrow crystal filters do not exist at IFs above roughly 100 MHz, so it needs a second
-conversion (a second mixer and LO, more current). A single conversion with a high-side LO gives about 48-56 dB of image rejection at IF 18-30 MHz with two
-ideal tuned circuits of loaded Q 30 (my estimate, not measured; realistic is 40-50 dB). **Not settled on paper:** the LO side and IF.
-Low-side IF 18 MHz puts the LO at 103.5 MHz inside the FM broadcast band. High-side IF 30 MHz puts the LO at 151.5 MHz, above the Si5351's 150 MHz
-divide-by-4 boundary, with a half-IF response at 136.5 MHz inside the airband and only about 30 dB down. The ADE-1 datasheet has no spur table.
+## Supradyne question (corrected)
+**Correction:** my first answer treated "supradyne" as "IF above the signal" (up-conversion) and concluded it needs a second conversion. The collaborator says it means
+**LO = RF + IF** (local oscillator above the signal). That matches "injection supérieure" on French Wikipedia (the LO is above the received frequency), but I could not
+confirm the word "supradyne" itself in a source, so treat the term as unconfirmed. Under their definition their proposal is a single conversion with a high-side LO, which is
+the case I had already computed, and the "second conversion" objection does not apply to it (it applied only to an IF above 121.5 MHz).
+
+With IF 18-30 MHz the image is 2 x IF away from the signal in either case, so the distance is the same for high-side and low-side injection:
+
+| IF | LO (RF + IF, supradyne) | Image (RF + 2 IF) | LO (RF - IF, infradyne) | Image (RF - 2 IF) |
+|---|---|---|---|---|
+| 18 MHz | 139.5 MHz | 157.5 MHz | 103.5 MHz | 85.5 MHz |
+| 30 MHz | 151.5 MHz | 181.5 MHz | 91.5 MHz | 61.5 MHz |
+
+- Image rejection from two ideal tuned circuits of loaded Q 30 is about 48 dB (IF 18) and 56 dB (IF 30) for the high-side images, estimated, not measured; realistic is 40-50 dB.
+  So at these IFs the benefit is modest (images are only 36-60 MHz away), which agrees with the collaborator's remark that it does not do as much as a large IF would.
+- What high-side buys is a different **interference environment**, not more distance: the low-side LO (103.5 or 91.5 MHz) and images (85.5 or 61.5 MHz) sit in or next to the FM broadcast band, while the high-side
+  LO and image sit above the band. What transmits at 157.5 MHz (marine VHF) and 181.5 MHz (probably the DAB / TV band III region) is from memory and **unverified**.
+- Costs of high-side: the Si5351 must make 139.5 MHz (IF 18) or 151.5 MHz (IF 30). 151.5 MHz is above the 150 MHz divide-by-4 boundary, outside the jitter-characterised range; 139.5 MHz is below it.
+  A half-IF response at 136.5 MHz (IF 30) falls in the airband and is only about 30 dB down with a 5 MHz-wide 2-pole preselector. The ADE-1 datasheet has no spur table.
+- So IF 18 MHz high-side (LO 139.5 MHz) looks safer for the LO, and IF 30 MHz gives more image rejection. **Not settled on paper:** measure.
 
 ## A correction to my own R2
 `architecture.md` listed the **SN74CBT3253** as the R2 passive mixer. Its datasheet specifies VCC 4-5.5 V (not 3.3 V) and 6-7 ns control-to-output delays, so it is
