@@ -3,7 +3,7 @@
 Scope: candidate parts per block, independent of the final RF architecture (RF front-end / demodulator is covered elsewhere). Batch of 10-15 units.
 Research date: 2026-12-13. All prices are snapshots, not quotes.
 
-Scope (user decisions, latest first): power is 2 x AA or AAA cells with a boost to 3.3 V (no 18650, charger, protection IC or USB-C), see section 4; VHF 121.5 MHz only (no 406 MHz/UHF parts); two selectable channels, 121.500 MHz (real) and 121.375 MHz (exercise/test), see section 9; China sourcing allowed alongside EU, see section 10. Where section 10 contradicts the PCB fee estimate in section 6, section 10 is the newer one.
+Scope (user decisions, latest first): product must fit 100 x 100 mm (section 5); power is 2 x AA or AAA cells with a regulated 3.3 V rail, chemistry not restricted so a buck-boost is the baseline (no 18650, charger, protection IC or USB-C), see section 4; VHF 121.5 MHz only (no 406 MHz/UHF parts); two selectable channels, 121.500 MHz (real) and 121.375 MHz (exercise/test), see section 9; China sourcing allowed alongside EU, see section 10. Where section 10 contradicts the PCB fee estimate in section 6, section 10 is the newer one.
 
 ## Method and legend
 
@@ -48,7 +48,7 @@ Pick: LED bar + audio tone (cheapest, works in sun), upgrade to memory LCD if a 
 
 | Item | Part | Key spec | Price | Notes |
 |---|---|---|---|---|
-| Class-D amp | PAM8302AASCR, Diodes Inc., MSOP-8 (LCSC C113367) | 2.5 W @ 4 ohm / 5 V; 2.0-5.5 V (so it runs from the 3.3 V rail); Iq 4 mA typ no load; shutdown < 1 uA [V-DS]; fixed 23.5 dB gain | $0.31 @10, stock 15,940 [V-LCSC] | [datasheet](https://www.diodes.com/assets/Datasheets/PAM8302A.pdf). Drive the SHDN pin from the MCU to avoid the 4 mA idle drain |
+| Class-D amp | PAM8302AASCR, Diodes Inc., MSOP-8 (LCSC C113367) | 2.5 W @ 4 ohm / 5 V; 2.0-5.5 V (so it runs from the 3.3 V rail); Iq 4 mA typ no load; shutdown < 1 uA [V-DS]; fixed 23.5 dB gain | $0.31 @10, stock 15,940 [V-LCSC] | [datasheet](https://www.diodes.com/assets/Datasheets/PAM8302A.pdf). Drive the SHDN pin from the MCU to avoid the 4 mA idle drain; sustained output must be firmware-limited, see section 4.1c |
 | Class-D amp (alt.) | TPA2005D1DGNR, TI | MSOP-8 PowerPAD, 8 ohm | Mouser EUR 0.79 @10 [V-OP] | Adjustable gain |
 | I2S amp (alt.) | MAX98357AETE+T, ADI | 3.2 W mono, digital I2S input | Mouser EUR 1.90 @10 [V-OP] | Only if audio is synthesised digitally; analog AM demod output suits PAM8302A better |
 | Speaker 20x20 mm | Same Sky CMS0201KLX | 2 W, 8 ohm | Mouser EUR 5.57 @10, 3.83 @100 [V-OP]; stock 173 | Small and loud enough for handheld use |
@@ -56,54 +56,100 @@ Pick: LED bar + audio tone (cheapest, works in sun), upgrade to memory LCD if a 
 | Magnetic buzzer (SMT) | Same Sky CMT-1603-SMT-TR | Electromagnetic, SMT | Mouser EUR 1.86 @10, Farnell 1.25 @100 [V-OP] | Beep only; no amp needed. Not suited for demodulated AM audio |
 | Audio indicator (TH) | PUI AI-1223-TWT-5V-R | 85 dB, 2.0-2.6 kHz, 30 mA | RS EUR 2.56 @10 [V-OP] | Beep only |
 
-Headphone jack: **removed from the BOM**. No sealed 3.5 mm jack could be verified: the only panel-mount stereo jack found, Switchcraft 35FM3S (EUR 7.2-9.5 @10-100 [V-OP], stock 0 at the listed distributors), has no sealing rating in its listing; the Same Sky SJ1-3523N (EUR 0.72 @10) is unsealed. Keep the jack only if a sealed part is confirmed later (open item). If audio loudness in noisy surroundings is a problem, use a larger speaker (PUI AS04008PS-4W-WR-R, 8 ohm, 4 W) with the level limit from section 4.1, rather than a headphone port. A sealed speaker opening (membrane/mesh) is not verified.
+Headphone jack: **removed from the BOM**. No sealed 3.5 mm jack could be verified: the only panel-mount stereo jack found, Switchcraft 35FM3S (EUR 7.2-9.5 @10-100 [V-OP], stock 0 at the listed distributors), has no sealing rating in its listing; the Same Sky SJ1-3523N (EUR 0.72 @10) is unsealed. Keep the jack only if a sealed part is confirmed later (open item). If audio loudness in noisy surroundings is a problem, use a more sensitive or larger speaker (for example PUI AS04008PS-4W-WR-R, 8 ohm, 4 W) with the sustained level limit from section 4.1c (sensitivity not read: unverified), rather than a headphone port. A sealed speaker opening (membrane/mesh) is not verified.
 
-## 4. Power: 2 x AA or AAA cells, boost to 3.3 V (owner decision)
+## 4. Power: 2 x AA or AAA cells, regulated 3.3 V rail (owner decision)
 
-No 18650, no charger, no protection IC, no USB-C charge port. Supply is two primary (alkaline or lithium) cells in series: about 3.0-3.2 V fresh down to about 1.8 V empty (0.9 V/cell is a common end-of-life figure for alkaline, general knowledge, unverified). A boost converter makes a regulated 3.3 V rail for MCU, display, audio amp and RF chain.
+No 18650, no charger, no protection IC, no USB-C charge port. Supply is two primary or NiMH cells in series. The owner said "AA or AAA" and did not restrict the chemistry, so the regulator, loads and sense divider are qualified against the maximum voltage of every chemistry users may insert (4.0), and the baseline is a buck-boost.
 
 Cell sizes (Bulgin catalog, EN 60086): AA = O14.5 x 50.5 mm, AAA = O10.5 x 44.5 mm ([Bulgin battery holder catalog](https://www.bulgin.com/products/pub/media/bulgin/data/Battery_holders.pdf)).
 
-### 4.1 Boost converter candidates (1.8-3.2 V in, 3.3 V out, 10-30 mA)
+### 4.0 Chemistry vs rail: what pack voltage must the design survive?
 
-All datasheet figures [V-DS]: TI datasheets fetched from ti.com; ME2108 datasheet from the LCSC link on its product page. Efficiency values marked "graph" are my reading of the datasheet curves (approximate, +/- 3 points), not tabulated numbers.
+Per-cell fresh-cell figures are not from manufacturer datasheets (Energizer's L91 datasheet URL returned 404); treat them as design assumptions to be checked. Wikipedia says only that devices designed for AA cells "will usually only take 1.2-1.5 V, unless specified by the manufacturer", and lists lithium iron disulfide as one of the common AA chemistries ([AA battery](https://en.wikipedia.org/wiki/AA_battery)).
 
-| Part | Mfr / LCSC | Iq (datasheet) | Efficiency at ~10 mA | Input / output | Price | Notes |
-|---|---|---|---|---|---|---|
-| ME2108A33PG (SOT-89-3, fixed 3.3 V, PFM, non-synchronous) | Microne (Nanjing Micro One), LCSC **C236803**, stock 2,565 | supply current 9 uA typ at no load (IDD2); 50 uA typ w/o external parts (IDD1) | 85 % typ at 10 mA, VIN = 0.6 x VOUT (about 2 V in) | operating 0.9-6.5 V; start-up <= 0.9 V at 1 mA, typ 0.8 V; hold 0.45 V | $0.095 @5, $0.074 @50 [V-LCSC]; JLC **Extended** | Cheapest verified and in LCSC stock. Needs an external Schottky (1N5817/5819 class; SS34 LCSC C8678 is JLC Basic) and, per datasheet, 33 uH (DCR < 0.5 ohm) and a 100 uF tantalum output cap: larger parts, PFM ripple/noise at up to 180 kHz (a harmonic landing near 121.5 MHz is possible: keep it away from the RF section, filter the rail). ME2108C variant adds CE pin (not checked in LCSC) |
-| TLV61220DBVR (SOT-23-6, adjustable 1.8-5.5 V, synchronous) | TI genuine via EU distributors; LCSC lists only second-source clones: Tech Public TLV61220DBVR-TP **C47117507** ($0.24 @5, $0.19 @50, stock 3,650), MSKSEMI MSTLV61220DBVR **C49208391** ($0.28 @5, stock 2,875); both JLC Extended | 5.5 uA typ quiescent; 0.2 uA shutdown (0.5 uA max) | graph (VO = 3.3 V, Fig. 8): about 85 % at 1.7 V in, about 93 % at 3.2 V in; Fig. 5: about 90 % at 2.4-3 V, about 78-80 % at 1.2 V | 0.7-5.5 V in, start-up 0.7 V (RLoad >= 150 ohm), UVLO falling 0.5-0.7 V; max output current about 0.1 A at 1.7 V in (graph, Fig. 2) | TI EUR 0.39 @1 (Octopart headline); [datasheet](https://www.ti.com/lit/ds/symlink/tlv61220.pdf) | Best verified efficiency and smallest external parts (4.7 uH inductor, datasheet typical application). The LCSC parts are not TI silicon: specs unverified, clone risk (section 10.6) |
-| TPS61221DCKR (SC-70-6, fixed 3.3 V, synchronous) | TI; no LCSC code found | 5 uA typ (VOUT pin), 7.5 uA max; shutdown 0.2 uA typ | same family curves as TLV61220 (graph); up to 95 % per datasheet | 0.7-5.5 V in, start-up 0.7 V | EUR 0.60 @1 (Octopart) [V-OP]; [datasheet](https://www.ti.com/lit/ds/symlink/tps61221.pdf) | No feedback resistors needed; 2 x 1.25 mm package, harder to hand-assemble |
-| TPS61097A-33DBVR (SOT-23-5, fixed 3.3 V, power-save) | TI; no LCSC code found | < 5 uA typ (VIN 2 uA + VOUT 5 uA typ); shutdown < 5 nA | graph (Fig. 3): roughly 80-90 % at 10 mA over 1.2-3 V in | 0.9-5.5 V in, UVLO falling 0.6-0.8 V, up to 100 mA out from a single Li-ion; **bypass switch connects battery to load in shutdown** | EUR 1.20 @1 (Octopart) [V-OP]; [datasheet](https://www.ti.com/lit/ds/symlink/tps61097a-33.pdf) | Lowest shutdown current; the bypass keeps the MCU alive (and draining) from the battery when disabled |
-| LTC3525ESC6-3.3#PBF (SC-70-6, 3.3 V, 400 mA) | ADI, LCSC **C107856**; JLC Extended | not read | not read | | $4.15 @1 [V-LCSC]; **stock 0** at fetch | Genuine but expensive and out of stock: not recommended |
+| Chemistry | Fresh cell, light load (assumption) | Pack of 2 (max) | Boost-only converter (output stays regulated only if VIN < VOUT) | Buck-boost |
+|---|---|---|---|---|
+| Alkaline | about 1.5-1.6 V (unverified) | about 3.0-3.2 V | works, but little margin below 3.3 V | works |
+| NiMH | about 1.4 V charged (unverified) | about 2.8 V | works | works |
+| Lithium iron disulfide (Li-FeS2) | about 1.8 V per the team review; manufacturer figure **not obtained** | about 3.6 V | **fails**: VIN > VOUT, no regulation (the TLV61220 datasheet specifies line/load regulation only for VIN < VOUT [V-DS]; TPS61097A connects the input to the output through its bypass switch when disabled [V-DS]); the 3.3 V rail would follow the pack at about 3.6 V | works (input range 1.8-5.5 V) |
 
-Recommendation: ME2108A33PG for lowest cost from LCSC (accept bigger parts and more ripple), TLV61220/TPS61221 from an EU authorised distributor if efficiency and ripple matter for the receiver. Not verified: that either keeps the RF chain quiet (measure the 3.3 V rail with a spectrum analyser or a sniffer receiver, add an LC filter or a post-LDO for the RF section).
+Load limits against that 3.6 V case: STM32U083 supply range 1.71-3.6 V [V-DS], RP2040 IOVDD absolute maximum 3.63 V [V-DS]: both sit at their limit. Sharp memory LCD: the Adafruit page for the sibling module says it runs on 3 V and 3 V logic ([Adafruit 1393](https://www.adafruit.com/product/1393)); the LS013B7DH03 maximum is not known (datasheet unreachable). So an unregulated 3.6 V rail is not acceptable.
 
-Load budget (design guidance): at 1.7-1.8 V in, the TLV61220 can deliver about 0.1 A (graph): enough for MCU + display + RF chain at 10-30 mA, **not** for audio peaks. A PAM8302A (section 3) driving 8 ohm from 3.3 V can demand hundreds of mA at loud volume (calculated: 3.3 V peak into 8 ohm is about 0.4 A), so limit the audio level in firmware or add a 100-470 uF bulk cap at the amp supply, and shut the amp down (SHDN pin) when silent.
+**Decision needed from the owner**, with a recommendation:
+1. **Recommended: buck-boost** (4.1), supports alkaline, NiMH and lithium, 1.8-5.5 V in. Cost about EUR 1-2 more than a boost-only part (estimate, unverified).
+2. **Alternative: restrict to alkaline and NiMH** and use a boost-only part (4.1b, cheaper). Then the product needs a visible "alkaline or NiMH only, no lithium" label on the battery door and in the manual; a user inserting lithium AAs could push the rail to about 3.6 V (damage risk, unverified). I do not recommend relying on a label alone.
 
-Option (design guidance): the STM32U083 datasheet gives a 1.71-3.6 V supply range [V-DS], so that MCU can sit directly on the cell pair (3.2 V fresh is below 3.6 V) and keep its sleep currents off the boost converter; the RF chain, display and amp then use the boosted rail. RP2040 needs 1.8-3.3 V I/O plus its own core regulator (range not checked here), so keep it on the 3.3 V rail.
+### 4.1 Buck-boost converters (baseline, all chemistries)
+
+All figures [V-DS] from the TI datasheets fetched in this session. Prices and LCSC availability **unverified**: the Octopart lookups for these parts were blocked (HTTP 403) when I tried, and I found no LCSC codes. Check TI/authorised distributors and the LCSC product page before ordering.
+
+| Part | Input / output | Quiescent | Current capability | Notes |
+|---|---|---|---|---|
+| TPS63900DSK (WSON-10, 2.5 x 2.5 mm), [datasheet](https://www.ti.com/lit/ds/symlink/tps63900.pdf) | 1.8-5.5 V in, 1.8-5 V out programmable with external resistors, single-mode buck-boost (no mode transitions, low ripple) | 75 nA typ, 60 nA shutdown | > 400 mA for VI >= 2.0 V at VO = 3.3 V (typ 1.45 A peak switch limit); programmable input current limit 1 mA-100 mA or unlimited | Preferred. UVLO rising 1.73-1.77 V with 0.09-0.11 V hysteresis, so it stops at about 1.65 V (about 0.82 V per cell, alkaline end of life). Typical application: 2.2 uH inductor, 10 uF input, 22 uF output capacitor. **Set the input current limit to unlimited or at least 200 mA** (a 100 mA limit at 1.8 V in would cap the output near 40-45 mA, calculated at an assumed 80 % efficiency). Efficiency at 10-30 mA not tabulated in the text, curves not read: unverified |
+| TPS63802 (DFN-10), [datasheet](https://www.ti.com/lit/ds/symlink/tps63802.pdf) | 1.3-5.5 V in (VIN > 1.8 V needed for start-up), 1.8-5.2 V out | 11 uA operating | 2 A for VI >= 2.3 V at VO = 3.3 V | **True shutdown with load disconnect**: fixes the pass-through problem of 4.2, so EN can be a real cutoff. 11 uA is about 150x TPS63900's Iq, acceptable against a 10-30 mA load |
+| TPS63031 / TPS63030, [datasheet](https://www.ti.com/lit/ds/symlink/tps63031.pdf) | 1.8-5.5 V in, fixed or adjustable out, 1.2-5.5 V | below 50 uA | up to 500 mA boost mode (VIN > 2.4 V), 800 mA buck mode | Older and higher Iq; fallback |
+
+### 4.1b Boost-only converters (only if chemistry is restricted to alkaline/NiMH)
+
+Datasheet figures [V-DS]; "graph" values are my approximate readings of datasheet curves. These do not regulate when VIN > VOUT (see 4.0).
+
+| Part | Iq | Efficiency at about 10 mA | Input / output | Price | Notes |
+|---|---|---|---|---|---|
+| ME2108A33PG (Microne, SOT-89-3, fixed 3.3 V, PFM, non-synchronous), LCSC **C236803**, stock 2,565, JLC Extended | 9 uA typ (IDD2); 50 uA w/o external parts | 85 % typ at 10 mA, VIN = 0.6 x VOUT | 0.9-6.5 V operating, start-up <= 0.9 V | $0.095 @5, $0.074 @50 [V-LCSC] | Cheapest verified, in LCSC stock. Needs an external Schottky (1N5817/5819 class; SS34 C8678 is JLC Basic), 33 uH (DCR < 0.5 ohm) and a 100 uF tantalum cap per its datasheet; PFM ripple up to 180 kHz with a possible harmonic near 121.5 MHz: keep away from the RF section and filter the rail |
+| TLV61220DBVR (TI, SOT-23-6, adjustable 1.8-5.5 V, synchronous), [datasheet](https://www.ti.com/lit/ds/symlink/tlv61220.pdf) | 5.5 uA typ; 0.2 uA shutdown | graph: about 85 % at 1.7 V in, about 93 % at 3.2 V in | 0.7-5.5 V in, start 0.7 V, UVLO 0.5-0.7 V; about 0.1 A max output at 1.7 V in (graph) | EUR 0.39 @1 (Octopart, earlier lookup) [V-OP] | LCSC only lists clones: Tech Public TLV61220DBVR-TP **C47117507** ($0.24 @5, stock 3,650), MSKSEMI MSTLV61220DBVR **C49208391** ($0.28 @5, stock 2,875), both JLC Extended; not TI silicon, specs unverified |
+| TPS61221DCKR (TI, SC-70-6, fixed 3.3 V) | 5 uA typ (VOUT pin), 7.5 uA max | same family curves | 0.7-5.5 V in | EUR 0.60 @1 [V-OP]; [datasheet](https://www.ti.com/lit/ds/symlink/tps61221.pdf) | No LCSC code found |
+| TPS61097A-33DBVR (TI, SOT-23-5, fixed 3.3 V) | under 5 uA typ; 5 nA shutdown | graph: roughly 80-90 % at 10 mA over 1.2-3 V in | 0.9-5.5 V in, UVLO 0.6-0.8 V | EUR 1.20 @1 [V-OP]; [datasheet](https://www.ti.com/lit/ds/symlink/tps61097a-33.pdf) | Bypass switch connects battery to load in shutdown |
+| LTC3525ESC6-3.3#PBF (ADI), LCSC C107856 | not read | not read | | $4.15 @1; stock 0 [V-LCSC] | Out of stock; not recommended |
+
+### 4.1c Sustained audio current and converter sizing
+
+A continuous search tone is a sustained load, not a transient, so the amp output must be limited in firmware and the converter sized for it at minimum pack voltage; the capacitor only covers transients.
+
+Estimate (my arithmetic; amp efficiency 80 % is an assumption, the PAM8302A efficiency curve was not read; speaker loudness at these powers is unverified): amp supply current at 3.3 V = P_out / (0.8 x 3.3 V) + 4 mA (PAM8302A quiescent, [V-DS]). Rest of the system assumed 30 mA at 3.3 V.
+
+| Sustained audio into 8 ohm | Vrms | Amp current at 3.3 V | Total 3.3 V load | Pack current at 1.8 V in (80 % converter efficiency, assumption) |
+|---|---|---|---|---|
+| 25 mW | 0.45 V | 13.5 mA | 43.5 mA | about 100 mA |
+| 50 mW | 0.63 V | 23 mA | 53 mA | about 120 mA |
+| 100 mW | 0.89 V | 42 mA | 72 mA | about 165 mA |
+
+Rules:
+- Firmware caps the **sustained** (continuous) tone at 50 mW rms into the speaker (about 0.63 V rms into 8 ohm) by limiting PWM/DAC amplitude; peaks above that only for short beeps. Confirm audibility by measurement with the chosen speaker; if more loudness is needed, use a more sensitive speaker rather than more power.
+- Boost-only converters: TLV61220 can deliver about 0.1 A at 1.7 V in (graph, Fig. 2): the 53 mA total at 50 mW is about half of that; 100 mW (72 mA) is close to the limit. Buck-boost TPS63900: more than 400 mA for VI >= 2.0 V [V-DS], ample, but 1.8-2.0 V is not specified in that figure.
+- Pack side: 120 mA continuous from two alkaline AAs is acceptable for the cell (capacity at that rate unverified); runtime will be dominated by the audio, so the squelch/mute logic matters.
+- Capacitors: size them for **transients only**: C >= dI x dt / dV. Example: 100 mA step for 100 us with 50 mV droop gives 200 uF (my calculation); use a 22 uF output capacitor per the TPS63900 typical application plus about 100 uF local to the amp (value unverified, tune on the bench). A bigger capacitor does not fix a sustained overload.
+- Shut the amp down (SHDN pin, < 1 uA [V-DS]) whenever the tone is not playing.
 
 ### 4.2 Low-voltage cutoff and battery-level sensing
 
-Facts from the datasheets: the boost converters keep running down to their UVLO (TLV61220 0.5-0.7 V, TPS61097A 0.6-0.8 V) and, when disabled, TLV61220/TPS6122x pass the input to the output ("pass-through function during shutdown") and TPS61097A connects the battery to the load via its bypass switch. So disabling the boost does not disconnect the load from the cells; shutdown has to come from the MCU and a load switch. Options (design guidance, unverified in hardware):
+Topology (decided): **the MCU, display, amp and RF chain all run from the regulated 3.3 V rail.** The split-rail option (MCU directly on the cells) is dropped, see 4.2b.
 
-1. **MCU ADC sensing (primary).** Battery stays below the 3.3 V rail (about 1.8-3.2 V), so it can be read through a high-impedance divider or directly; use a divider switched by a GPIO (or 2 x 470 k to 1 M, about 1.5-3 uA permanent) and sample every few seconds. Thresholds to start from (alkaline AA/AAA): warn at about 2.2 V (1.1 V/cell), switch off RF/display/amp and enter the deepest sleep (STM32U083 Shutdown 16 nA / Stop 2 825 nA [V-DS]; RP2040 DORMANT) at about 1.9 V (0.95 V/cell). NiMH or lithium cells need other thresholds.
-2. **Supervisor IC as backstop.** TI TPS3839 (150 nA typ supply, 0.9-6.5 V operating, valid reset above 0.6 V [V-DS]; [datasheet](https://www.ti.com/lit/ds/symlink/tps3839.pdf)). Threshold options in the datasheet: 1.52 V (E16), 1.67 V (G18), 2.325 V (G25), 2.63 V (L30), among others; use G18 (1.67 V) as a hard cutoff or G25 (2.325 V) as a low-battery flag to an MCU GPIO. TPS3839G18DBZR about EUR 0.35 @1 (Octopart) [V-OP]. No LCSC code found.
-3. **Boost EN as cutoff** only helps when the load can be isolated (load switch or MCU in reset); do not rely on it alone because of the pass-through behaviour above.
+Because the ADC reference (VDDA) is then a constant 3.3 V, a fixed divider works, but the divider must be sized for the highest pack voltage, not the nominal one:
+- Ratio 1:2 (for example 2 x 1 MOhm): 3.6-3.7 V pack gives 1.8-1.85 V at the pin (below the 3.3 V reference); 1.9 V gives 0.95 V, which is 29 % of full scale, fine for 12-bit sensing (about 1.6 mV per LSB at the pack, calculated). Drain 1.85 uA at 3.7 V; switch the divider with a GPIO if that matters. The high source impedance needs a 100 nF capacitor at the ADC pin and a long sample time (maximum source impedance of the STM32U083 ADC not checked: unverified).
+- Thresholds are chemistry-specific. Alkaline starting points: warn at 2.2 V pack, shut down at 1.9 V (below that the TPS63900 UVLO at about 1.65 V ends operation anyway). NiMH: its curve is flat near 1.2 V per cell so the pack voltage is a poor gauge (warn near 2.2 V, unverified). Li-FeS2: flat discharge then collapse, thresholds not verified. If the owner restricts the chemistry, the table becomes one row.
+- A voltage supervisor is optional: TI TPS3839 (150 nA, 0.9-6.5 V operating, thresholds 1.52, 1.67 (G18), 2.325 (G25), 2.63 V among others [V-DS], [datasheet](https://www.ti.com/lit/ds/symlink/tps3839.pdf); TPS3839G18DBZR about EUR 0.35 @1 from an earlier Octopart lookup). Use it to hold the MCU in reset below its threshold.
+- **Disabling the converter and the pass-through**: with TLV61220 and TPS6122x (pass-through in shutdown) and TPS61097A (bypass switch) the load stays connected to the cells when EN is low, so EN cannot be the cutoff by itself. TPS63802 has true load disconnect [V-DS]; TPS63900 has 60 nA shutdown current (output behaviour in shutdown not read: unverified). In every case the firmware also puts the MCU in its deepest mode (STM32U083 Shutdown 16 nA / Stop 2 825 nA [V-DS]) and turns off the amp.
 
-A low-voltage cutoff also prevents the deep discharge of primary cells that can make them leak (general knowledge, unverified here).
+### 4.2b Split-rail option (MCU directly on the cells): dropped
 
-### 4.3 Battery compartment (sealed or not)
+Rejected after review, with reasons:
+- At 1.8 V pack the MCU drives about 1.8 V high; a peripheral on the 3.3 V rail that needs VIH = 0.7 x VDD (2.31 V) will not see a valid high from MCU outputs, and 3.3 V peripheral outputs into an MCU at 1.8 V need tolerant pins. The display (3 V logic per Adafruit's sibling-module page), the radio parts and control interfaces would all need level translation or per-interface qualification across 1.8-3.7 V; I did not verify any of them.
+- It also exposes the ADC reference (VDDA) to the pack: a fixed divider then reads a constant fraction of full scale, so thresholds never trigger. If this topology is ever revived, the supply must be measured with VREFINT: VDDA = 3.0 V x VREFINT_CAL / VREFINT_DATA, where VREFINT_CAL is the factory value stored at 0x1FFF 6EA4-6EA5, measured at VDDA = 3.0 V (+/- 10 mV), 30 C [V-DS]; VREFINT typ 1.212 V (1.182-1.232 V) [V-DS], conversion needs the VREFINT buffer enabled (12.5 uA typ while converting [V-DS]).
+
+### 4.3 Battery compartment (sealed or not) and the 100 x 100 mm limit
+
+Owner size limit: 100 x 100 mm (footprint; thickness limit not stated, assumed free).
 
 | Variant | Part | Spec | Price | Notes |
 |---|---|---|---|---|
-| AA x 2, **sealed panel holder** | Bulgin BXS012/1 (bayonet cap, flange mount) and BXS012/2 (screw cap, front-panel mount) | AA, 2 cells, **front of panel sealed to IP67** (EN 60529), solder tabs, nylon / glass-filled polyester / polycarbonate, -30 to +70 C ([Bulgin catalog](https://www.bulgin.com/products/pub/media/bulgin/data/Battery_holders.pdf)); depth A = 120.4 mm (/1), 108.5 mm (/2) | TME EUR 15.20 @10 (BXS012/1, stock 112) [V-OP]; BXS012/2 had stock 0 at the listed distributors | Verified sealed option, but long (about 110-120 mm, cells in line) and costs about 10x an open holder |
-| AA x 2, unsealed panel holder | Bulgin BX0012/1 | panel mount, solder tabs (no IP rating in the catalog) | TME EUR 9.87 @10 (stock 224) [V-OP] | Not sealed |
-| AA x 2, PCB holder | Keystone 2462RB | 2 AA cells, through-hole (orientation and dimensions not read) | TME EUR 1.47 @1-10, 1.17 @100; Mouser EUR 1.47 @10 [V-OP]; stock 430 TME / 208 Mouser | Cheap; pair with a gasketed door |
-| AAA x 2, PCB holder | Keystone 2468RB | 2 AAA cells, through-hole | TME EUR 1.61 @1-10, 1.22 @100; Mouser EUR 1.55 @10 [V-OP]; stock 84 TME / 200 Mouser | Smaller; Bulgin lists no sealed AAA holder (AAA only as a 1-cell PCB/base holder BX0034) |
-| Sealed door, DIY | 3D-printed (PETG/ASA, or JLC3DP MJF/FDM from $1.00 per part [jlc3dp.com]) lid with an O-ring or printed TPU gasket, screw or bayonet closure | | O-ring/TPU gasket cost not verified (EUR 1-3 estimate, unverified) | Design option: seal rating cannot be claimed without a test (spray / immersion test of a sample) |
-| Enclosure with built-in battery compartment | Hammond 1553 / 1593 variants | not verified (lookup rate-limited) | | Ask Hammond/distributor whether a battery-compartment variant exists for 1553DBK / 1593QBK |
+| AA x 2, **sealed panel holder** | Bulgin BXS012/1 (bayonet cap, flange) and BXS012/2 (screw cap, front-panel mount) | AA, 2 cells, **front of panel sealed to IP67** (EN 60529), solder tabs, -30 to +70 C ([Bulgin catalog](https://www.bulgin.com/products/pub/media/bulgin/data/Battery_holders.pdf)); depth A = 120.4 mm (/1), 108.5 mm (/2) | TME EUR 15.20 @10 (BXS012/1, stock 112) [V-OP]; BXS012/2 stock 0 at the listed distributors | **Does not fit the 100 x 100 mm limit** (108.5 and 120.4 mm in line): only for reference |
+| AA x 2, unsealed panel holder | Bulgin BX0012/1 | panel mount, solder tabs; depth 118.6 mm (catalog) | TME EUR 9.87 @10 [V-OP] | Also exceeds 100 mm |
+| AA x 2, PCB holder | Keystone 2462RB | 2 AA cells, through-hole (layout/dimensions not read) | TME EUR 1.47 @1-10, 1.17 @100; Mouser EUR 1.47 @10 [V-OP] | Two AA cells in line are 101 mm long by themselves (2 x 50.5 mm): they exceed a 100 mm case unless the holder places them side by side (not verified) |
+| AAA x 2, PCB holder | Keystone 2468RB | 2 AAA cells, through-hole | TME EUR 1.61 @1-10, 1.22 @100; Mouser EUR 1.55 @10 [V-OP] | Cells in line total 89 mm (2 x 44.5 mm), fits 100 mm only with very thin walls; side by side is the realistic layout. Bulgin lists no sealed AAA holder |
+| Sealed door, DIY | 3D-printed lid with O-ring or printed TPU gasket (JLC3DP from $1.00 per part, [jlc3dp.com]) | | O-ring/gasket cost not verified (EUR 1-3 estimate) | Seal rating cannot be claimed without a spray/immersion test of a sample |
 
-Chose for the baseline: Keystone 2462RB (AA) or 2468RB (AAA) in the enclosure with a gasketed door; sealed Bulgin BXS012 only if IP67 behind the panel is a real requirement and the length is acceptable. Cells themselves (alkaline or lithium AA/AAA) are consumables bought in France; no price verified here (the Octopart queries for Duracell/Energizer part numbers returned unrelated parts). A fresh AA alkaline cell has far more capacity than a AAA (capacity figures not verified here), so choose AA if runtime matters and the size fits.
+Baseline for a 100 x 100 mm case: two AAA or two AA side by side with a gasketed 3D-printed door. AAA saves the most room; runtime is lower than AA (capacity not verified). A Hammond variant with a battery compartment was not verified.
 
 ## 5. Antenna and mechanics
 
@@ -122,14 +168,16 @@ Chose for the baseline: Keystone 2462RB (AA) or 2468RB (AAA) in the enclosure wi
 
 Connector: BNC receptacle Amphenol RF 112404, EUR 2.57 @10 (Master) [V-OP]; SMA edge-launch Amphenol RF 132289, EUR 5.95 @10 (Master) [V-OP]. BNC is cheaper and sturdier for repeated Yagi attach/detach.
 
-### Enclosure
+### Enclosure (owner limit: 100 x 100 mm footprint)
 
 | Option | Part | Size | Price | Notes |
 |---|---|---|---|---|
-| ABS handheld | Hammond 1593QBK | 4.4 x 2.6 x 1.1 in (~112 x 66 x 28 mm) | EUR 3.92 @10 (Hawk) [V-OP]; stock 1,056 | Fits a 1.28" display + PCB; 2 x AAA side by side (O10.5 x 44.5 mm each, Bulgin catalog) fit the 112 x 66 mm footprint on paper, internal dimensions not verified |
-| ABS soft-touch handheld | Hammond 1553DBK | 5.80 x 3.50 x 0.98 in (~147 x 89 x 25 mm) | EUR 6.59 @10 (Hawk) [V-OP]; stock 577 | Roomier, soft sides; more likely to take 2 x AA (O14.5 x 50.5 mm each) beside the PCB, internal dimensions not verified |
-| Small ABS | Hammond 1551KBK | 81 x 40 x 20 mm | EUR 1.65 @10 (Hawk) [V-OP] | Too small for cells + speaker; only a MCU/display module |
-| 3D print, MJF nylon / SLA / FDM | JLC3DP | "From $1.00" MJF PA12, 3 days; SLA "From $0.30", 2 days; FDM "From $1.00", 3 days ([jlc3dp.com](https://jlc3dp.com/)) | start prices only; real part price depends on volume (unverified) | Custom clamshell with holders for the tape-Yagi, the AA/AAA holder and a gasketed battery door. At 15 pcs a self-owned FDM printer (PETG/ASA) is cheapest. No sealing verified (IP rating unverified) |
+| ABS handheld | Hammond 1593QBK | 4.4 x 2.6 x 1.1 in (~112 x 66 mm) | EUR 3.92 @10 (Hawk) [V-OP] | **Exceeds the 100 mm limit** (112 mm). Not used in the roll-up |
+| ABS soft-touch handheld | Hammond 1553DBK | 5.80 x 3.50 x 0.98 in (~147 x 89 mm) | EUR 6.59 @10 (Hawk) [V-OP] | **Exceeds the limit** (147 mm). Not used |
+| Small ABS | Hammond 1551KBK | 81 x 40 x 20 mm | EUR 1.65 @10 (Hawk) [V-OP] | Within the limit but far too small (display + speaker + 2 cells + antenna connector) |
+| **3D-printed case, up to 100 x 100 mm** | JLC3DP service, or own FDM (PETG/ASA) | custom; "From $1.00" MJF PA12 (3 days), SLA "From $0.30" (2 days), FDM "From $1.00" (3 days) are start prices only ([jlc3dp.com](https://jlc3dp.com/)) | **cost unresolved**: no quote for a real ~100 x 100 x 30 mm shell was obtained (needs a model upload); placeholder EUR 3-15 per case (unverified: filament only, about EUR 1-3, on an owned printer; a JLC3DP order is more) | The compliant path. Holders for the tape-Yagi and the AA/AAA cells, gasketed battery door, switch and LED cut-outs. No sealing verified (IP rating unverified); design the case so the largest internal dimension is below 100 mm |
+
+No commercial off-the-shelf enclosure verified to be both <= 100 x 100 mm and big enough. Octopart lookups for other Hammond sizes were blocked, so none are listed.
 
 ## 6. PCB fabrication and assembly (10-15 boards)
 
@@ -142,27 +190,27 @@ Connector: BNC receptacle Amphenol RF 112404, EUR 2.57 @10 (Master) [V-OP]; SMA 
 
 Per-unit PCBA estimate for 15 units, excluding parts, JLCPCB Economic assembly. The fee table is now read from the [JLCPCB price page](https://jlcpcb.com/help/article/pcb-assembly-price) (details in section 10); the totals are my arithmetic: 10 extended part types and ~150 joints give $48 per run (~$3.20 per board); 15 extended types and ~200 joints give $65 (~$4.30 per board). Add the bare PCB (headline "From $2.00 / 5 pcs"; actual price for the real board size and 15 pcs not read, unverified), shipping and French import VAT/duty (section 10).
 
-## 7. Per-unit cost roll-up (2 x AA/AAA power, excluding the RF front-end/demodulator)
+## 7. Per-unit cost roll-up (2 x AA/AAA, buck-boost, 100 x 100 mm case; excluding the RF front-end)
 
-Recomputed after the owner's power decision (no charger, protection or USB-C; boost converter instead of buck/LDO; headphone jack removed; battery door added). Currency mixed, EUR ~= USD at this precision; prices at the ~10-unit break from the sections above. The RF receiver chain (mixer/IF/AM detector or SDR front-end) is **not included**.
+This build meets the owner's limits: regulated 3.3 V via a buck-boost (all chemistries), no charger/USB-C/jack, 3D-printed case up to 100 x 100 mm, side-by-side cells. Currency mixed, EUR ~= USD at this precision; prices at the ~10-unit break from the sections above. The RF receiver chain is **not included**. The sealed Bulgin AA holder and the 112/147 mm Hammond cases are excluded because they exceed 100 mm.
 
-| Block | Minimal (LED bar, buzzer, RP2040, AAA) | Mid (memory LCD, speaker, STM32U083, AA) | Mid with sealed Bulgin holder |
-|---|---|---|---|
-| MCU (+ flash for RP2040) | 1.0 + ~0.5 flash | 2.9 | 2.9 |
-| Display | 3.0 (DC-10EWA) | 8.9 (LS013B7DH03) | 8.9 |
-| Audio (amp + speaker/buzzer; no jack) | 0.3 + 1.9 = 2.2 | 0.3 + 5.6 = 5.9 | 5.9 |
-| Boost converter + inductor + diode + caps (+ supervisor in Mid) | ~0.7 (ME2108A33PG + 33 uH + Schottky + 100 uF tantalum: part prices other than the IC are estimates) | ~1.9 (TPS61097A-33 EUR 1.2 + ~0.3 passives + TPS3839 0.35) | 1.9 |
-| Battery holder / door | 1.6 (Keystone 2468RB) + ~1-3 door gasket (estimate) | 1.5 (2462RB) + ~1-3 door gasket (estimate) | 15.2 (BXS012/1, no extra door) |
-| Connector (BNC) | 2.6 | 2.6 | 2.6 |
-| Enclosure | 3.9 (1593QBK) | 6.6 (1553DBK) | 6.6 |
-| Passives, LEDs, misc (no USB-C) | ~2-4 (estimate) | ~2-4 (estimate) | ~2-4 |
-| PCB + SMT assembly fees (JLCPCB, section 10.7; bare PCB price unverified) | ~3-6 | ~3-6 | ~3-6 |
-| Channel switch + indicator (section 9) | ~1-3 | ~1-3 | ~1-3 |
-| **Subtotal without antenna and RF** | **~22-32** | **~37-47** | **~50-57** |
-| Antenna (DIY tape/aluminium Yagi, estimate) | ~15-35 | ~15-35 | ~15-35 |
-| **With antenna, before RF** | **~37-67** | **~52-82** | **~65-92** |
+| Block | Minimal (LED bar, buzzer, RP2040, AAA) | Mid (memory LCD, speaker, STM32U083, AAA/AA side by side) |
+|---|---|---|
+| MCU (+ flash for RP2040) | 1.0 + ~0.5 flash | 2.9 |
+| Display | 3.0 (DC-10EWA) | 8.9 (LS013B7DH03) |
+| Audio (amp + speaker/buzzer; no jack) | 0.3 + 1.9 = 2.2 | 0.3 + 5.6 = 5.9 |
+| Buck-boost TPS63900 + 2.2 uH inductor + 22 uF/10 uF caps | ~2.6 (**unverified**: converter price about EUR 2 estimated, aggregator blocked) | ~2.6 (same) |
+| Battery holder / gasketed door | 1.6 (Keystone 2468RB) + ~1-3 (door gasket, estimate) | 1.5 (2462RB, if it takes the cells side by side: unverified) + ~1-3 |
+| Connector (BNC) | 2.6 | 2.6 |
+| Enclosure, 3D-printed <= 100 x 100 mm | **unresolved**: placeholder 3-15 | **unresolved**: placeholder 3-15 |
+| Passives, LEDs, misc (no USB-C) | ~2-4 (estimate) | ~2-4 (estimate) |
+| PCB + SMT assembly fees (JLCPCB, section 10.7; bare PCB price unverified) | ~3-6 | ~3-6 |
+| Channel switch (SPDT, both throws wired) + indicator (section 9) | ~1-3 | ~1-3 |
+| **Subtotal without antenna and RF** | **~23-45** | **~34-55** |
+| Antenna (DIY tape/aluminium Yagi, estimate) | ~15-35 | ~15-35 |
+| **With antenna, before RF** | **~38-80** | **~49-90** |
 
-Change from the 18650 plan: the 18650 power block (cell, holder, charger, protection, regulator, about EUR 13-14 per unit) becomes about EUR 3-6 per unit with unsealed holders, so the unit is roughly EUR 10 cheaper, minus cells (consumable, price unverified) and plus the door-gasket work. Rough per-unit range now: **about EUR/USD 37-92 per unit including a DIY antenna, excluding the RF chain**; batch of 15: roughly EUR 550-1,400 before RF.
+Rough per-unit range: **about EUR/USD 38-90 per unit including a DIY antenna, excluding the RF chain**; batch of 15: roughly EUR 570-1,350 before RF. The width of the range is mostly the unresolved enclosure cost (EUR 3-15) and the DIY antenna (EUR 15-35). A boost-only part (4.1b) would save about EUR 1-2 per unit but only if the chemistry is restricted to alkaline/NiMH; a TPS63802 instead of the TPS63900 adds true load disconnect (price unverified).
 
 ## 8. Open items / not verified
 
@@ -172,7 +220,7 @@ Change from the 18650 plan: the 18650 power block (cell, holder, charger, protec
 - Any commercial 121.5 MHz directional antenna and tape-measure Yagi prices; Yagi dimensions must be tuned with a simulation (NEC / 4nec2) and a return-loss measurement.
 - Direct Mouser/Farnell/DigiKey prices (aggregator only).
 - LED segment current vs sunlight brightness; battery-life estimate needs the real current profile (RF chain + display + amp).
-- Power: boost converter ripple/noise near 121.5 MHz and audio-peak current must be measured; efficiency figures are graph readings; ME2108 vs TLV61220 clone silicon on LCSC unverified; LCSC codes for TPS61221 / TPS61097A / TPS3839 not found; AA/AAA cell prices; sealing test of any DIY door; whether a Hammond battery-compartment variant exists; a sealed 3.5 mm jack (dropped for now).
+- Power: owner decision on supported chemistry (all, or alkaline/NiMH only); Li-FeS2 fresh-cell voltage from a manufacturer datasheet (Energizer URL 404); TPS63900/TPS63802 price, LCSC/JLC availability and efficiency at 10-30 mA; sustained-audio loudness with the chosen speaker; enclosure cost for a <= 100 x 100 mm 3D-printed case (quote with a model); Keystone 2462RB layout (side by side?). Earlier items: boost converter ripple/noise near 121.5 MHz and audio-peak current must be measured; efficiency figures are graph readings; ME2108 vs TLV61220 clone silicon on LCSC unverified; LCSC codes for TPS61221 / TPS61097A / TPS3839 not found; AA/AAA cell prices; sealing test of any DIY door; whether a Hammond battery-compartment variant exists; a sealed 3.5 mm jack (dropped for now).
 
 ## 9. Two-channel UI: 121.500 MHz (real) / 121.375 MHz (exercise)
 
@@ -184,7 +232,7 @@ Design rules (my recommendation, not sourced): use a detented 2-position switch 
 |---|---|---|---|---|
 | Panel toggle (EU, branded) | C&K 7101SYCQE | SPDT ON-ON, PC pins, threaded bushing, 5 A / 250 VAC (Octopart description) | Sager EUR 6.77 @1-10, 6.33 @100 [V-OP]; stock 40 (Sager), more elsewhere | Large lever = glove-friendly. Sealing/IP rating **not verified** (manufacturer pages returned 403/redirect); check the 7000-series datasheet and the optional seal/boot before relying on "waterproof" |
 | Miniature toggle | NKK M2012SS1W01 | lever, solder terminals, 6 A (Octopart) | Heilind EUR 3.62 (1 pc) [V-OP]; other listings are outliers (EUR 92.74) | Sealing **not verified** |
-| Waterproof-claimed toggle (AliExpress) | generic SPST ON-OFF 12 V 20 A, 8-pack | listing says "etanche" | EUR 11.75 per 8 = ~EUR 1.47 each; 5-pack EUR 9.39 [seen 2026-12-13 on AliExpress search page; unverified quality and IP] | SPST is enough: open vs closed to GND against an MCU pull-up. Large body, glove-friendly; "waterproof" is a marketing claim here. Not for RF-critical use; fine for a UI switch |
+| Waterproof-claimed toggle (AliExpress) | miniature MTS-102-type SPDT ON-ON (3 pins) with waterproof cap, 6 A 125 VAC | listing says "capuchon etanche" | EUR 3.69 for 5 pcs (about EUR 0.74 each); another listing: IP67 toggle, SPDT option, EUR 2.69 per piece [seen 2026-12-13 on AliExpress search page; unverified: option selection, quality and IP rating] | **Order the SPDT ON-ON option** (listings sell SPST/SPDT/DPDT and ON-OFF-ON variants under one price; check the 3-pin ON-ON variant on arrival). "Waterproof" is a marketing claim here |
 | Tiny slide switch | XKB SS-12D10L5 (LCSC C319012) | SPDT, 13 mm, through-hole | $0.24 @50 [V-LCSC], stock 7,210; JLC Extended | Cheap but small: poor with gloves, not sealed |
 | SMD slide | SHOU HAN MSK12C02 (LCSC C431540) | SPDT, 8 mm, SMD | $0.052 @10 [V-LCSC], stock 236,180; JLC Extended | Too small for gloves; only for a bench build |
 
@@ -200,7 +248,7 @@ Making a cheap switch waterproof-ish: mount behind a printed cover with a silico
 | Two labelled single LEDs | any 3-5 mm LED + printed legend | | cents | Most robust: position (left/right) plus label, no colour reliance |
 | Memory LCD text | Sharp LS013B7DH03 (section 2) | 128x128 | EUR 8.90 @10 [V-OP] | Large "REEL / EXERCICE" label; only if this display is chosen anyway |
 
-Recommended minimum: ON-ON or SPST toggle + bi-colour LED + 3-digit 7-seg ("500"/"375") + different power-up beep count per channel (cost ~EUR 3-9 per unit).
+Recommended minimum: SPDT ON-ON switch wired to two inputs + bi-colour LED + 3-digit 7-seg ("500"/"375") + different power-up beep count per channel (cost ~EUR 3-9 per unit).
 
 ### Detented 2-position slide switches (panel mount)
 
@@ -215,7 +263,9 @@ Slide switches ON-ON have two mechanical detents, so the lever position is the c
 | E-Switch EG1218 | slide SPDT, 200 mA 30 V, THT | TME EUR 0.53 @10 [V-OP] | Cheap PCB slide; 3D-print a bigger lever cap, not sealed |
 | XKB SS-12D10L5 (LCSC C319012) | SPDT, 13 mm, THT | $0.24 @50 [V-LCSC] | JLC Extended; same remarks |
 
-Recommendation: C&K L102011SS03QE (or an AliExpress SPST toggle, section above, for lowest cost) wired to a GPIO with pull-up; with a miniature slide, add a larger printed lever cap.
+**Switch wiring contract (firmware requirement, from the review):** use an SPDT switch with the common terminal to GND and **both throws wired to two separate MCU inputs** (internal or external pull-ups). Valid states: exactly one input low (throw A low = one channel, throw B low = the other). Both high (open wire, broken contact, or an ON-OFF-ON centre position) or both low (short) is **Unknown**: the firmware must show an error/invalid-channel indication and not assume either channel. An SPST switch or a single GPIO is not acceptable, because an open wire would read as a valid position. No part in this section needs a different pin count: all listed parts are SPDT (3 terminals).
+
+Recommendation: C&K L102011SS03QE (or the AliExpress SPDT ON-ON toggle for lowest cost, unverified IP); with a miniature slide, add a larger printed lever cap.
 
 ## 10. China sourcing (LCSC, JLCPCB, AliExpress/Taobao class)
 
@@ -265,13 +315,13 @@ Prices ex-VAT, 10-piece break unless noted. "Cheapest" is among options verified
 | ESP32-C3 module | LCSC C2838502 (N4) $2.79 [V-LCSC] | TME H4 variant EUR 2.43 @10 [V-OP] | roughly equal; EU avoids import charges |
 | STM32U083KCU6 | LCSC code not found | Farnell EUR 2.71 @10 [V-OP] | EU (only verified) |
 | Amp PAM8302A | LCSC $0.31 [V-LCSC] | TPA2005D1 Mouser EUR 0.79 [V-OP] (different part) | LCSC |
-| Boost 3.3 V | LCSC ME2108A33PG $0.095 @5, $0.074 @50 [V-LCSC] (9 uA, 85 %) | TLV61220DBVR EUR 0.39 @1; TPS61221DCKR EUR 0.60 @1; TPS61097A-33DBVR EUR 1.20 @1 [V-OP] | LCSC ME2108 for price; TI parts for efficiency (LCSC TLV61220 clones are not TI) |
-| Toggle switch (glove-friendly) | AliExpress ~EUR 1.47 each (unverified IP) | C&K 7101SYCQE EUR 6.77 | AliExpress (quality/IP unverified) |
+| 3.3 V converter | boost-only ME2108A33PG $0.095 @5, $0.074 @50 [V-LCSC] (all-lithium chemistries not supported, section 4.0) | buck-boost TPS63900 / TPS63802: price unverified (lookup blocked); boost-only TLV61220DBVR EUR 0.39 @1, TPS61097A-33DBVR EUR 1.20 @1 [V-OP] | boost-only ME2108 only if chemistry is restricted; otherwise TI buck-boost (EU) |
+| Toggle switch (SPDT, glove-friendly) | AliExpress MTS-102-type SPDT ON-ON with cap, EUR 3.69 per 5 (unverified IP and variant) | C&K 7101SYCQE EUR 6.77 | AliExpress (quality/IP unverified) |
 | Bi-colour LED | not checked | WP59EGW Mouser EUR 0.28 @10 | EU (only verified) |
-| Battery holder | not checked | Keystone 2462RB (AA) EUR 1.47 / 2468RB (AAA) EUR 1.61 @10 TME; Bulgin BXS012/1 sealed EUR 15.20 @10 TME [V-OP] | EU (only verified) |
+| Battery holder | not checked | Keystone 2462RB (AA) EUR 1.47 / 2468RB (AAA) EUR 1.61 @10 TME; Bulgin BXS012/1 sealed EUR 15.20 @10 TME [V-OP] (108.5-120.4 mm long: exceeds the 100 mm limit) | EU (only verified) |
 | AA/AAA cells | not recommended from marketplaces | buy branded cells locally; price unverified | EU |
 | BNC jack | not checked | Amphenol 112404 EUR 2.57 @10 [V-OP] | EU (only verified) |
-| Enclosure | JLC3DP "from $0.30 / $1.00" [jlc3dp.com] | Hammond 1593QBK EUR 3.92 @10 [V-OP] | 3D print if own printer; otherwise Hammond |
+| Enclosure (<= 100 x 100 mm) | JLC3DP "from $0.30 / $1.00" start prices [jlc3dp.com]; real quote needed | Hammond 1593QBK / 1553DBK exceed 100 mm; no compliant COTS verified | 3D print (cost unresolved) |
 | PCB + SMT | JLCPCB (section 10.1) | AISLER (section 6), not cost-comparable at 15 pcs | JLCPCB (EU assembly quote not obtained) |
 
 ### 10.4 Delivery time to France
@@ -307,7 +357,7 @@ Part list assumed (RP2040 variant of section 1; swap the MCU row if STM32U083 is
 | MCU | RP2040 (C2040) | Extended | $1.01 @10 | yes (LQFN-56, X-ray applies) |
 | Flash | W25Q128JVSIQ (C97521) | **Basic** | $1.83 @10 | yes (16 MB is oversized; a smaller flash would be cheaper, unverified) |
 | Crystal 12 MHz | X322512MSB4SI (C9002) | **Basic** | $0.09 @5 | yes |
-| Boost 3.3 V | ME2108A33PG (C236803) | Extended | $0.095 @5 | yes (SOT-89-3) |
+| 3.3 V converter | boost-only alternative ME2108A33PG (C236803) | Extended | $0.095 @5 | yes (SOT-89-3); the baseline buck-boost (TPS63900DSK, WSON-10 2.5 x 2.5 mm) has no LCSC/JLC code found: class unverified, assume Extended and consigned/hand-placed risk |
 | Schottky diode | SS34 (C8678) | **Basic** | $0.035 @20 | yes |
 | Audio amp | PAM8302AASCR (C113367) | Extended | $0.31 @10 | yes |
 | Misc. basic | 0402/0603 R/C (C1525, C25744, C14663...), red 0805 LED NCD0805R1 (C84256), AO3400A (C20917) | Basic | cents | yes |
