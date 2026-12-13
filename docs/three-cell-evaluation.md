@@ -19,8 +19,8 @@ Pack energy is 6.25 Wh (2 x AA) and 9.38 Wh (3 x AA) nominal, typical and unveri
 | SPF5043Z at 3 V (datasheet, receiver track's read) | 26.3 / 24.0 / 22.4 h | **39.4 / 35.9 / 33.6 h** |
 | SPF5043Z at 5 V (datasheet; overstates the 3.3 V rail) | 18.7 / 17.5 / 16.7 h | **28.1 / 26.3 / 25.0 h** |
 
-- 24 h is a **proposal** (research/04 section 3.3), not an owner requirement (reassessment owner decision 2). At 24 h (normal audio) the rail may draw 57 mA on 2 x AA and 86 mA on 3 x AA, so
-  LO plus LNA must stay at or under **61 mA** (3 x AA) versus **33 mA** (2 x AA); at loud audio (50 mW) the limits are 53 mA and 25 mA. For a 48 h target the limit is about 19 mA on 3 x AA
+- 24 h is a **proposal** (research/04 section 3.3), not an owner requirement (reassessment owner decision 2). At 24 h (normal audio) the rail may draw 57 mA on 2 x AA and 85 mA on 3 x AA, so
+  LO plus LNA must stay at or under **61 mA** (3 x AA) versus **32 mA** (2 x AA); at loud audio (50 mW) the limits are 53 mA and 24 mA. For a 48 h target the limit is about 18 mA on 3 x AA
   and about 4 mA on 2 x AA (normal audio), which leaves almost nothing after the LO.
 - 2 x AAA (script, no LNA) gives 20.2 / 17.0 / 15.2 h at LO 3 / 8 / 12 mA. The script has no 3 x AAA row; 1.5 times the 2 x AAA figure (the model is linear in watt-hours) is about 30 h at LO 3 mA, derived here and not a script output.
 - The gain is +50 % by construction (the model is linear in watt-hours). A converter efficiency of 80-90 % moves the result by about +-6 %.

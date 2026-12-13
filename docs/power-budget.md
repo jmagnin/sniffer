@@ -37,8 +37,8 @@ unverified**, and it needs an LDO from 3.3 V).
    (the receiver track's argument that external noise dominates at 121.5 MHz is from memory of ITU-R P.372, unverified).
 2. **The LO is the weakest number.** Tracks used 3, 4.5, 5.5 and 8 mA. Measure it first with the real pad and mixer.
 3. **The Si4732 (about 15 mA) is the largest known load** and cannot be duty-cycled in the field.
-4. **Budget for a 24 h target (alkaline, room temperature):** the rail may draw 57 mA on 2 x AA, so LO plus LNA must stay under about 33 mA at normal audio and about 25 mA at loud audio (50 mW); on 3 x AA the rail may draw 86 mA (LO plus LNA under 61 mA normal, 53 mA loud).
-   For 48 h, 2 x AA allows only 4 mA for LO plus LNA, so 48 h is out of reach on 2 x AA.
+4. **Budget for a 24 h target (alkaline, room temperature):** the rail may draw 57 mA on 2 x AA, so LO plus LNA must stay under about 32 mA at normal audio and about 24 mA at loud audio (50 mW); on 3 x AA the rail may draw 85 mA (LO plus LNA under 61 mA normal, 53 mA loud), all rounded down by the script.
+   For 48 h, 2 x AA allows only 4 mA for LO plus LNA: 48 h is out of reach at the planning LO current of 8-12 mA, and reachable in the model only at the optimistic 3 mA LO with no LNA (50.5 h).
 5. **24 h is a proposal in `research/04`, not an owner requirement.** The reference VK3YNG documents 3+ to 8+ h on alkaline. Confirm the target and the temperature.
 6. **Cold:** alkaline capacity falls (the Duracell chart suggests about -30 % at 0 degrees C at 100 mA, unverified), and the display, the IP67 speaker and the Si4732 D60 sheet are rated to -20 C only. Not modelled.
 7. **Stranded capacity (not modelled):** the 1.9 V pack shutdown and the converter UVLO near 1.65 V stop use above 0.8 V per cell.
