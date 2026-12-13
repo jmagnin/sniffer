@@ -15,6 +15,7 @@ range display, pitch tone). It uses none of that product's firmware, PCB layout,
 - [`docs/research/`](docs/research): reference design, signal and RF, components and BOM, firmware and UX.
 - [`docs/block-schematic.svg`](docs/block-schematic.svg): block-level schematic (architecture, not a netlist).
 - [`docs/pcb-sketch.svg`](docs/pcb-sketch.svg): conceptual placement sketch for 2 x AA (not a layout).
+- [`docs/parts-lifecycle.md`](docs/parts-lifecycle.md): lifecycle audit of the parts the BOM recommends.
 - [`docs/collaborator-superhet-evaluation.md`](docs/collaborator-superhet-evaluation.md): evaluation of a collaborator's discrete superhet proposal.
 - [`docs/three-cell-evaluation.md`](docs/three-cell-evaluation.md): 3 x AA versus 2 x AA, and the decisions it needs.
 - [`docs/bench-plan.md`](docs/bench-plan.md): the measurements that turn this proposal into verified numbers.

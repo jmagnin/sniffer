@@ -1,5 +1,9 @@
 # 02 - Signal and RF architecture (121.500 / 121.375 MHz AM, receive only)
 
+> **Lifecycle note (added after the audit in `../parts-lifecycle.md`):** the SN74CBT3253 named below is obsolete (family NRND). NXP SA615, SA605 and SA612 are discontinued.
+> The replacement for the R2 mixer is the SN74CB3Q3253 (active, 2.3-3.6 V). Specs quoted below for the CBT3253 do not carry over, so re-check the CB3Q part.
+
+
 Revision 3 (2026-12-13). Scope: two AM channels, 121.500 MHz (real ELT) and 121.375 MHz
 (exercise beacons; user: "same signal as a real ELT", authorised frequency), 125 kHz apart.
 406 and 243 MHz are out and no longer influence any ranking. Parts may come from China
