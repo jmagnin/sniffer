@@ -20,6 +20,15 @@ MIT licensed (see `../LICENSE`). Independent implementation: no code, text or la
 - On every channel commit (including to Unknown): mute, `AutoRange::reset(now)`, `RssiFilter::reset()`, `PeakHold::reset()`, `SweepLabeller::reset()`.
 - `PeakHold` does not implement the no-signal timeout or the reset on an attenuator step; the caller resets it for those.
 
+## ESP-IDF bring-up project (`esp32c6-bringup/`)
+Targets the owner's Waveshare ESP32-C6-LCD-1.3 dev board (pin map in `../docs/dev-board-waveshare-esp32-c6-lcd-1.3.md`). It uses the portable core through the header-only component `components/sniffer_core` and exercises the ST7789 display
+(channel banner, live bar, peak tick), the ADC, an LEDC tone, the channel switch through `ChannelSelector`, an I2C scan and the BOOT button. **It compiles with ESP-IDF v5.5.7 (about 240 KB image) but has not been run on hardware.** To build:
+```
+export IDF_TOOLS_PATH="$HOME/git/jmagnin/source/.espressif"; . ~/git/jmagnin/source/esp-idf/export.sh
+cd firmware/esp32c6-bringup && idf.py set-target esp32c6 && idf.py build
+```
+The detector is not connected, so the RSSI level is a stand-in (millivolts / 24 mV per dB). The dev board exposes only about 7 free GPIOs, so the attenuator, LNA bypass and amplifier shutdown are not exercised.
+
 ## Status
 Core logic only. **Placeholder values**: the auto-range window (20 to 55 dB raw) and the sweep parameters
 are not measured. The first needs the receiver bench test (docs/architecture.md, risk 1). The second comes

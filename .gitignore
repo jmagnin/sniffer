@@ -2,3 +2,8 @@ firmware/build/
 .DS_Store
 __pycache__/
 *.pyc
+firmware/esp32c6-bringup/build/
+firmware/esp32c6-bringup/sdkconfig
+firmware/esp32c6-bringup/sdkconfig.old
+firmware/esp32c6-bringup/managed_components/
+firmware/esp32c6-bringup/dependencies.lock
