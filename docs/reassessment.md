@@ -1,5 +1,7 @@
 # Design reassessment after the lifecycle audit (2026-12-13)
 
+> **Superseded in part (2026-12-27):** the owner now requires only 4-5 h of consecutive sniffing and says power consumption is no longer a big deal. Decisions in this document that were driven by battery life (the 24 h proposal, the no-LNA default, the low-power MCU preference, the rejection of the R3m superhet on current) are open again. See `architecture.md` and `power-budget.md`.
+
 Trigger: the owner asked to reassess everything after the parts audit and to lifecycle-check every part pulled in. Method: five independent tracks (receiver, MCU and digital, power, UI and mechanical,
 document consistency), a lifecycle and stock check of the 42 newly proposed parts, then an adversarial reviewer who tried to refute each change and produced the final table below.
 

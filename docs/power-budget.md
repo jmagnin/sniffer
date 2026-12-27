@@ -1,5 +1,7 @@
 # Power budget (model, not a measurement)
 
+> **Requirement changed 2026-12-27:** the owner needs only **4-5 h of consecutive sniffing**; power consumption is no longer a big deal. The 24 h discussion below is the earlier proposal. See the new section 'Requirement check' at the end.
+
 Reproduce with `python3 -I tools/power_budget.py`. Every input is tagged `DS` (read from a datasheet by a research agent, second-hand to me), `ASSUME` (our assumption) or `UNKNOWN` (swept).
 **Nothing here has been measured.** Real battery life needs a prototype on a current meter. This version replaces the earlier table that swept the LNA from 0 to 60 mA: the reassessment found real LNA figures and showed the
 LO current is the weakest input.
@@ -46,3 +48,16 @@ unverified**, and it needs an LDO from 3.3 V).
 The earlier estimate in `research/04-firmware-ux.md` (54-90 h) and the first version of this table (45 h with a zero-current LNA, LO at 3 mA) are superseded.
 
 Not modelled: cold, self-discharge, the battery divider drain (about 19-57 uA) and the LNA/attenuator control currents. The reviewer's own run quoted slightly different hours (35-39 h with no LNA at LO 8-12 mA); the script above is the single source of truth for this repo.
+
+## Requirement check: 5 h of consecutive sniffing (owner, 2026-12-27)
+Rail current allowed for 5 h, rounded down (from `tools/power_budget.py`; alkaline cells, 85 % converter efficiency, 85 % derate; the cold case uses a 0.7 capacity factor, **unverified**, and loud audio 50 mW). "LO + LNA" is what is left after the Si4732, MCU, LCD and audio.
+
+| Pack | Room temperature, normal audio | 0 C, loud audio |
+|---|---|---|
+| 2 x AA | rail 273 mA, LO + LNA up to 249 mA | rail 191 mA, LO + LNA up to 159 mA |
+| 3 x AA | rail 410 mA, LO + LNA up to 386 mA | rail 287 mA, LO + LNA up to 255 mA |
+| 2 x AAA | rail 109 mA, LO + LNA up to 85 mA | rail 76 mA, LO + LNA up to 44 mA |
+
+- **2 x AA passes the modelled configurations:** R1 with an SPF5043Z, and R3m at about 52-62 mA (normal audio; 60-70 mA loud). A PGA-103+ at 3 V (60 mA, datasheet) added to R3m gives about 120-130 mA at loud audio, still under 191 mA; its 97 mA figure is at 5 V, needs a 5 V rail, and is **not modelled**.
+- **2 x AAA:** the "LO + LNA" column excludes the Si4732, so it applies to R1 only. R1 with an SPF5043Z needs LO + LNA of about 37 mA against 44 mA allowed in the cold and loud case. R3m has no Si4732: its whole rail is about 60-70 mA at loud audio (`r3m_rail_ma`) against 76 mA, so the model does not rule it out either, and the margin is thin. Both need a discharge test.
+- **Not modelled:** alkaline cells lose capacity at high drain (a pack current of about 0.3-0.4 A on 2 x AA is well above the low-drain figure), so treat the 2 x AA margins as smaller than they look and verify with a discharge test. Self-discharge, the divider drain and control currents are also excluded.

@@ -55,6 +55,7 @@ PACK_WH = {  # Ah of ONE cell x (cells x average cell voltage), series pack, cap
     "3xAA alkaline": 2.5 * 3 * CELL_AVG_V,
     "2xAAA alkaline": 1.0 * 2 * CELL_AVG_V,
 }
+COLD_CAPACITY_FACTOR = 0.7  # ASSUME: alkaline capacity at about 0 C (Duracell chart suggests about -30 %, unverified)
 CAPACITY_DERATE = 0.85  # ASSUME: real cells give less than the low-drain figure
 # Stranded capacity (not modelled): shutdown at 1.9 V pack and converter UVLO near 1.65 V stop use above 0.8 V/cell.
 # Not modelled: cold, self-discharge, battery-divider drain (about 19-57 uA), LNA/attenuator control currents.
@@ -107,6 +108,17 @@ def main():
     for amp in R3M_IF_AMP_SWEEP:
         print(f"  IF amp {amp:4.0f} mA -> rail {r3m_rail_ma(amp, mw):5.1f} mA -> {hours(PACK_WH['2xAA alkaline'], r3m_rail_ma(amp, mw)):5.1f} h")
     print()
+    # Owner requirement (2026-12-27): 4-5 h of consecutive sniffing. 24/48 h below are the superseded proposal.
+    print("Requirement check: 5 h consecutive sniffing, rail current allowed (LO + LNA = rail minus the fixed loads and audio), rounded DOWN:")
+    for pack, wh in PACK_WH.items():
+        row = []
+        for label, factor, speaker in (("room, normal audio", 1.0, "normal 20 mW"), ("cold 0 C, loud audio", COLD_CAPACITY_FACTOR, "loud 50 mW")):
+            base_s = rail_ma(0.0, 0.0, SPEAKER_MW_BY_LEVEL[speaker])
+            budget = wh * CAPACITY_DERATE * factor * CONVERTER_EFF / (RAIL_V * 5.0 / 1000.0)
+            row.append(f"{label}: rail <= {math.floor(budget)} mA, LO + LNA <= {math.floor(budget - base_s)} mA")
+        print(f"  {pack:16} " + " | ".join(row))
+    print()
+    print("(Former 24/48 h proposal, superseded by the 4-5 h requirement:)")
     # Whole-rail budget needed for a target, and what is left for the LO plus LNA.
     base = rail_ma(0.0, 0.0, mw)
     for target in (24.0, 48.0):

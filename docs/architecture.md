@@ -6,7 +6,7 @@ Facts that come only from secondary sources or from the project owner are marked
 
 ## Requirements (from the owner)
 - Two AM channels: 121.500 MHz (real ELT) and 121.375 MHz (exercise beacons, said by the owner to carry the same signal as real ELTs **[U]**, no published source). 406 and 243 MHz are out.
-- Receive only. Minimalist, intuitive, glove-friendly UX. Battery life and bearing accuracy first.
+- Receive only. Minimalist, intuitive, glove-friendly UX. **Runtime: 4-5 h of consecutive sniffing** (owner, 2026-12-27: power consumption is no longer a big deal; this replaces the earlier battery-first priority and the 24 h proposal). Bearing accuracy, robustness and availability now drive choices.
 - Device at most 100 x 100 mm, solid, ideally waterproof. Batch of 10-15 units, reasonable budget. Parts may come from China.
 - Independent implementation: the VK3YNG unit is closed and unlicensed. We use the public concept (auto-ranging RSSI, range indication, pitch tone) and starting antenna dimensions from its public manual (cited); no firmware, PCB, text or name is copied.
 
@@ -39,7 +39,9 @@ Facts that come only from secondary sources or from the project owner are marked
 ## Budget
 The per-unit estimates in `research/03-components-bom.md` section 7 are older EUR figures that the audit could not reproduce. The reassessment's DigiKey USD snapshots (ADE-1L+ $9.27, SiT8008 $2.21 @10, Si4732 $4.47, display $9.60 @10, STM32U073 $3.12 @10, TPS63900 $2.46 @10) are not yet rolled up. Customs and VAT on China orders are unresolved (budget about +30% on goods value). `research/03` section 7.1 gives a priced-row sum of about USD 47-49 per unit, which is arithmetic and **incomplete** (it excludes the holder, O-ring, passives, PCB, case, antenna and cells). Treat any total as **[U]** until the BOM is rebuilt from the current parts.
 
-## Battery estimate
+## Battery estimate (updated 2026-12-27: requirement is 4-5 h)
+See the 4-5 h check at the end of `power-budget.md`. In the model a 2 x AA pack allows a rail of about 270 mA at room temperature and normal audio, and about 190 mA at 0 C and loud audio (capacity factor 0.7, unverified), so **power no longer constrains the receiver, LNA or MCU choice**. 2 x AAA allows about 109 mA / 76 mA: R1 with an LNA fits (about 37 mA beyond the Si4732 against 44 mA allowed), and R3m's whole rail of about 60-70 mA at loud audio is not ruled out either, but the margin is thin and rate-dependent capacity loss at those currents is not modelled. The text below is the earlier 24 h analysis, kept for the record.
+
 See `power-budget.md` and `tools/power_budget.py`. It is a model, not a measurement. The model gives **2 x AA about 38-50 h with no LNA** (LO 3-12 mA) and **about 22-26 h with an SPF5043Z at 3 V** (the reviewer's own run gave 35-39 h and 21-25 h with slightly different loads). The LO current is the weakest input (tracks used 3, 4.5, 5.5 and 8 mA; planning figure 8-12 mA total).
 **24 h is a proposal in `research/04`, not an owner requirement**, and the reference VK3YNG documents only 3+ to 8+ h on alkaline. The owner must confirm the target and the temperature it applies to. Display, IP67 speaker and the Si4732 D60 sheet are rated to -20 C only, and alkaline capacity falls in the cold.
 
@@ -53,7 +55,7 @@ See `power-budget.md` and `tools/power_budget.py`. It is a model, not a measurem
 
 ## Open owner decisions (this is a summary; the full list of 13 is in `reassessment.md`, including the project name and the clean-room wording)
 1. Cell count and chemistry: stay on 2 x AA alkaline, no LNA, until the LNA question is measured. 3 x AA, lithium, and the 3-cell door are in `three-cell-evaluation.md`.
-2. Is 24 h a requirement, and at what temperature? What is the minimum operating temperature (-20 C parts)?
+2. ~~Is 24 h a requirement?~~ Resolved 2026-12-27: 4-5 h consecutive sniffing. Still open: the temperature it applies to and the minimum operating temperature (-20 C parts).
 3. Does "100 x 100 mm" mean external? How thick? Is a printed case acceptable? IP target: IPX4 splash or IP67 immersion?
 4. Approve one large purchase (about 30 MCUs, 25 Si4732, 25+ ADE-1L+, 20+ displays and spares) given the lead times.
 5. MCU: STM32U073 (256 KB) or STM32U031 (64 KB), after a firmware size estimate.
