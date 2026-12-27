@@ -10,7 +10,7 @@ DigiKey US readings and datasheet text of 2026-12-27, **nothing bench-tested**. 
 | Cell | Jauch **LI18650JLS HB 3.35AH PROTECTED** | Active | 1,429 | 28 wk | $15.95 / $13.26 ($11.35) |
 | Holder (PCB mount) | MPD **BH-18650-PC-E** | Active | 990 + 4,000 factory | 20 wk | $2.50 / $2.07 |
 | Holder (wired) | MPD **BH-18650-W** | Active | 2,691 + 500 factory | 20 wk | $3.64 / $3.02 |
-| Backup cell (pouch, with protection, JST) | Jauch **LP523450JU+PCM+JST PHR-3 70MM** (950 mAh) | Active | 413 | 28 wk | $11.71 / $9.74 |
+| Backup cell (pouch, with protection, JST; **too small for the colour display at full brightness**: about 3.7-4.5 h by scaling the power model, under the 5 h target, so use it only with a dimmed backlight and after a bench runtime check) | Jauch **LP523450JU+PCM+JST PHR-3 70MM** (950 mAh) | Active | 413 | 28 wk | $11.71 / $9.74 |
 
 Price at 15 pieces is not published; use the 10-piece tier, or the 70-piece tier if buying cells for units plus spares.
 
@@ -31,7 +31,7 @@ Price at 15 pieces is not published; use the 10-piece tier, or the 70-piece tier
 | UVLO | rising 1.75 V, hysteresis 100 mV, so falling about 1.65 V (6.5) | rising 1.7 V, falling 1.25 V once started (8.5, 9.3.4) |
 | 3.3 V output current | > 400 mA for VI >= 2.0 V (features, 6.3) | 2 A for VI >= 2.3 V (features, 8.5) |
 | Iq / shutdown | 75 nA / 60 nA (6.5) | 11 uA / 45 nA, true load disconnect (8.5, features) |
-- Both are buck-boost, so a 3.0-4.2 V cell is inside the regulated range; at about 130 mA the margin is large. The exact input where 130 mA stops being deliverable is in curves not read (TPS63900 Fig. 8-2, TPS63802 Fig. 10-2).
+- Both are buck-boost, so a 3.0-4.2 V cell is inside the regulated range; at the full-brightness load of about 170-200 mA (the 100 mA display backlight dominates) the margin is smaller than at the earlier 130 mA figure and the datasheet's ">400 mA" claim is the only support. The exact input where that current stops being deliverable is in curves not read (TPS63900 Fig. 8-2, TPS63802 Fig. 10-2).
 - TPS63900 EN-low output state is a bench test (no load-disconnect statement was found); TPS63802 has a documented load disconnect.
 
 ## Battery level and cutoff

@@ -20,13 +20,13 @@ RAIL_V = 3.3
 # 3.3 V, 25 C): 80 MHz running 19 mA (peripheral clocks off) / 30 mA (on); 160 MHz 27 / 38 mA.
 ESP32_C6_MA = {"80 MHz, clocks on": 30.0, "160 MHz, clocks on": 38.0}
 MCU_MA = ESP32_C6_MA["160 MHz, clocks on"]  # DS: the planning figure
-DISPLAY_MA = 12.0  # DS x ASSUME: colour ST7789 TFT; Waveshare's page gives 10 mA for the backlight (second-hand), plus about 2 mA assumed for the panel and driver
+DISPLAY_MA = 102.0  # DS x ASSUME: Newhaven NHD-1.5-240240AF-CSXP backlight 100 mA typ (83-120 mA about 3.0 V; datasheet read by a research agent) plus about 2 mA assumed for the panel and driver. Assumes a linear constant-current sink, so rail current equals LED current; a switching driver would change it (B1 measures the rail side); full brightness, no dimming
 
 # (name, mA at 3.3 V, tag, note)
 LOADS_FIXED = [
     ("Si4732 AM receive",      15.4, "DS",     "Si4730/31/34/35-D60 AM-mode table (sibling part); the Si4732-A10 has only a 2021 data short"),
     ("ESP32-C6 (160 MHz)",     MCU_MA, "DS",   "datasheet Table 5-10, radio never started, peripheral clocks on"),
-    ("Display (colour TFT)",     DISPLAY_MA, "DS x ASSUME", "backlight 10 mA per the Waveshare page; the product panel is not yet chosen"),
+    ("Display (colour TFT)",     DISPLAY_MA, "DS x ASSUME", "backlight 100 mA typ per the Newhaven NHD-1.5-240240AF-CSXP datasheet (baseline panel, not yet bought), full brightness"),
     ("Mixer ADE-1L+ (passive)", 0.0, "ASSUME", "a diode-ring mixer has no supply pin (physics); its cost is the LO drive below"),
     ("PAM8302A idle (SHDN low)", 0.0, "DS",    "shutdown < 1 uA when the MCU holds SHDN low"),
 ]

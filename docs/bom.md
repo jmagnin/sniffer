@@ -87,6 +87,13 @@ Notes:
 
 The owner requires a colour display for the product (orange banner for a real search, green for an exercise). The prototype uses the dev board's 1.3 in IPS ST7789V2 240 x 240 panel, which Waveshare does not sell on its own as far as could be verified. The product panel is being researched; **no price is included for it or for its connector until it is chosen.** The Sharp LS013B7DH03 memory LCD (monochrome) and its Panasonic AYF531035 connector are no longer in the design.
 
+**Baseline candidate (research agent, 2026-12-27; second-hand: datasheets read by an agent, not by me):** Newhaven **NHD-1.5-240240AF-CSXP**, 1.5 in 240 x 240 IPS, ST7789VI, 4-wire SPI, VDD 3.3 V, backlight 100 mA typ (83-120 mA at about 3.0 V, needs a constant-current driver with PWM), 1200 cd/m2 with anti-glare polariser, -20 to +70 C, 28-pin 0.5 mm FFC. DigiKey "Active", 174 in stock, 18 wk lead, $10.25 @1, $9.824 @5 (no 15-piece tier; re-read stock and price before ordering). Datasheet https://newhavendisplay.com/content/specs/NHD-1.5-240240AF-CSXP.pdf.
+Connector: Molex **5051102891** (28-pos 0.5 mm FFC, bottom contact, flip lock), the part Newhaven recommends; DigiKey "Active", 19,722 in stock, 11 wk, $1.71 @1, $1.455 @10 (its datasheet was not read; confirm the tail's contact side on the drawing).
+Backup: Newhaven NHD-2.4-240320AF-CSXP (2.4 in, 40-pin, separate VDDI, 160 mA backlight), 917 in stock, $13.94 @1. The dev-board look-alikes (Adafruit 4313, Waveshare 15867) are bench-only: no sunlight or temperature rating. No colour reflective or transflective option at 1.3-2.0 in was found.
+Wiring: set IM0/IM1/IM2 = 0/1/1 for 4-wire SPI; the MCU drives SCL (pin 11), SDA (14), D/C (12), CS (10) and RESX (9). How to terminate RDX, DB0-DB7, TE and SDO in SPI mode is **unverified** (read the ST7789 datasheet first). ESP-IDF v5.5.7 has `esp_lcd_new_panel_st7789`, already used by the bring-up; Newhaven's init (MADCTL 0x88, COLMOD 0x55, gamma, INVON) goes through `esp_lcd_panel_io_tx_param`, with BGR order and a possible row gap, **unverified on this panel**.
+Mounting: clear PC or acrylic window in the shell, panel on a foam or gasket frame touching only the border outside the 27.72 mm active area, window sealed with an adhesive gasket or O-ring, FFC bend area kept clear; no chloroprene or oxime silicone near the polariser. No window or gasket part has been verified.
+The price of the panel and connector is still excluded from the roll-up until the owner confirms the 1.5 in choice.
+
 Bench items: readability in direct sun, cold behaviour at the panel's rated minimum (check its datasheet), current with the backlight at full and dimmed brightness, and that the 3.3 V rail suits the panel's supply and logic levels.
 
 ## 4. Audio amplifier and speaker
@@ -147,7 +154,7 @@ The converter regulates 3.3 V from the cell. Set the TPS63900 input current limi
 | Buck-boost (backup; documented load disconnect, Iq 11 uA) | TI **TPS63802DLAR** | ti.com "ACTIVE"; DigiKey "Active" | 12,355 | 26 wk | $2.549 @10 | FH-MFR, 12-13 | https://www.ti.com/product/TPS63802 ; https://www.digikey.com/en/products/result?keywords=TPS63802DLAR |
 | Optional load switch for the LNA / Si4732 rail | TI **TPS22917DBVR** (only if the TPS63900 shutdown-state test shows it is needed; enable polarity UNVERIFIED) | ti.com "ACTIVE"; DigiKey "Active" | 111,982 | 26 wk | $0.407 @10 | FH-MFR, 12-13 | https://www.ti.com/product/TPS22917 ; https://www.digikey.com/en/products/result?keywords=TPS22917DBVR |
 
-- UNVERIFIED: whether the TPS63900 output disconnects with EN low (no load-disconnect statement found). Bench items: restart behaviour on a low cell at 0 C and -20 C, burst-mode ripple and harmonics near 21.5, 100 and 121.5 MHz, real efficiency at 30-80 mA.
+- UNVERIFIED: whether the TPS63900 output disconnects with EN low (no load-disconnect statement found). Bench items: restart behaviour on a low cell at 0 C and -20 C, burst-mode ripple and harmonics near 21.5, 100 and 121.5 MHz, real efficiency from the backlight-off rail current (about 65 mA modelled) to full brightness (about 200 mA), plus an electronic-load sweep from 30 mA.
 - Inductor 2.2 uH and capacitors 10 uF in / 22 uF out (TI typical application): values only, no part numbers.
 - TI pages show no stock; Mouser and Farnell timed out; TME and LCSC unread.
 
@@ -158,7 +165,7 @@ One protected 18650, charged at home in an external charger. Cell protection: ov
 | Role | Part | Status as read | Stock | Lead | Price | Basis, Read | Source |
 |---|---|---|---|---|---|---|---|
 | Cell (chosen) | Jauch **LI18650JLS HB 3.35AH PROTECTED** (3,250 mAh min / 3,350 typ, about 50 g, up to 19 x 70.5 mm) | DigiKey "Active" | 1,429 | 28 wk | $15.95 @1; $13.26 @10; $11.35 @70 | SH, 12-27 | https://www.digikey.com/en/products/detail/jauch-quartz/LI18650JLS-HB-3-35AH-PROTECTED/16837989 |
-| Cell (backup; pouch 950 mAh, protection and JST lead) | Jauch **LP523450JU+PCM+JST PHR-3 70MM** | DigiKey "Active" | 413 | 28 wk | $11.71 @1; $9.74 @10 | SH, 12-27 | https://www.digikey.com/en/products/detail/jauch-quartz/LP523450JU-PCM-JST-PHR-3-70MM/21765433 |
+| Cell (backup; pouch 950 mAh, protection and JST lead; under 5 h at full backlight by scaling the model, so only with a dimmed backlight) | Jauch **LP523450JU+PCM+JST PHR-3 70MM** | DigiKey "Active" | 413 | 28 wk | $11.71 @1; $9.74 @10 | SH, 12-27 | https://www.digikey.com/en/products/detail/jauch-quartz/LP523450JU-PCM-JST-PHR-3-70MM/21765433 |
 | Cell (pouch with more margin, 2,000 mAh) | Adafruit **2011** | DigiKey "Active"; adafruit.com shows out of stock | 7,204 | 18 wk | $12.50 @1 | SH, 12-27 | DigiKey URL not recorded |
 | Holder (chosen; open, not sealed) | MPD **BH-18650-PC-E** (PCB mount, polypropylene UL94V-0) | DigiKey "Active" | 990 plus 4,000 factory | 20 wk | $2.50 @1; $2.07 @10 | SH, 12-27 | https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BH-18650-PC-E/30522827 |
 | Holder (backup, wired) | MPD **BH-18650-W** | DigiKey "Active" | 2,691 plus 500 factory | 20 wk | $3.64 @1; $3.02 @10 | SH, 12-27 | https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BH-18650-W/3029217 |

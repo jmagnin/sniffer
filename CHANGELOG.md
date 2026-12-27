@@ -3,6 +3,7 @@
 Decisions that replaced earlier ones, newest first. The docs describe only the current design; this file is the only place the old choices are recorded.
 
 ## 2026-12-27
+- **Display:** colour TFT required for the product (the monochrome Sharp memory LCD and its connector are dropped); the banner shows 121.5 (orange, real) or 121.375 (green hatched, exercise) and the attenuator step is an integer column right of the bar. Baseline panel Newhaven NHD-1.5-240240AF-CSXP; the power model now uses its 100 mA backlight (about 13-15 h instead of 23-33 h; still well above the 4-5 h requirement).
 - **Docs cleanup:** removed the superseded analyses (AA/AAA/lithium-primary cells, R2 chain, STM32/RP2040/nRF MCUs, SA615-class superhet, the PGA103/LM386 "R3 as written", the reassessment and lifecycle-audit narratives). Reference files renamed: `docs/research/*` -> `docs/receiver.md`, `docs/firmware-ux.md`, `docs/reference-design.md`, `docs/bom.md`.
 - **USB port** added: data-only USB-C inside the battery compartment to load and flash firmware (replaces "no port").
 - **Battery:** one protected Li-ion 18650, charged at home in an external charger (replaces 2 x AA; also dropped: on-board charger, USB-C charging, gauge, cold-charge inhibit).
