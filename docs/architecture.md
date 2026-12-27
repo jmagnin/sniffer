@@ -21,9 +21,9 @@ Documents: `bom.md` (parts with status and stock), `receiver.md` (signal, freque
 | Firmware | Portable header-only C++17 `firmware/core` with host tests (`make -C firmware test`); ESP-IDF bring-up project `firmware/esp32c6-bringup` | Detector only labels (ELT/EXO vs CARRIER), never mutes a carrier. | Medium |
 | Power | One protected Li-ion 18650 (Jauch LI18650JLS HB 3.35AH PROTECTED) in an MPD BH-18650-PC-E holder behind a gasketed printed door, **charged at home in an external charger**; TPS63900DSKR buck-boost to 3.3 V (backup TPS63802DLAR) | No on-board charger or charge port. Firmware shutdown near 3.0 V (the cell's protection cuts at about 2.5 V, the converter regulates to about 1.65 V). Battery level by a divider. See `battery-liion.md`. | Medium |
 | USB | Data-only USB-C (GCT USB4105-GF-A) inside the battery compartment, ESD protection, 22/33 ohm series footprints, 2 x 5.1 kOhm CC resistors, VBUS not connected, BOOT (GPIO9) and reset pads reachable | Flashes and loads firmware. Enumeration with VBUS unwired is an inference to confirm. See `usb-port.md`. | Medium |
-| Channel control | Detented SPDT switch (Knitter MTE 106 D, backup E-Switch 200AWMSP1T1A1M2QE), both throws to separate MCU inputs; banner always visible (solid for real, hatched for exercise), different sounds | The MTE's IP67 rating and contact form are **unverified** claims. Open wire reads Unknown. | High on UX |
+| Channel control | Detented SPDT switch (Knitter MTE 106 D, backup E-Switch 200AWMSP1T1A1M2QE), both throws to separate MCU inputs; banner always visible (**orange solid for a real search, green hatched for an exercise**, owner's colours), different sounds | The MTE's IP67 rating and contact form are **unverified** claims. Open wire reads Unknown. | High on UX |
 | Controls | 3 buttons (POWER, AUDIO, MARK), MEC 3FTH9 under a printed boot | IP67 claimed, unverified. See `firmware-ux.md`. | High on UX |
-| Display | **Open**: Sharp LS013B7DH03 memory LCD (sunlight-readable, 28-week lead) versus the ST7789 TFT of the dev board | A backlit TFT is hard to read in direct sun (general knowledge). | Open |
+| Display | **Open**: Sharp LS013B7DH03 memory LCD (sunlight-readable, 28-week lead) versus the ST7789 TFT of the dev board | A backlit TFT is hard to read in direct sun (general knowledge). **The owner's orange/green banner needs a colour display; the memory LCD is monochrome (to confirm), so it would need a separate colour LED.** | Open |
 | Audio | PAM8302AASCR; speaker **open** (bench-listen CMS-405-158N-67 IP67 against PUI AS04008PS-4W-WR-R) | IP67 speakers respond from about 680 Hz while the ELT sweep goes down to 300 Hz **[U]**. | Low-medium |
 | Mechanics | 90 x 90 mm PCB in a 100 x 100 mm sealed case: RF in a shield can near the BNC, battery holder on the back, 3D-printed shell with an O-ring door (NBR or EPDM, no chloroprene or oxime-cure silicone near the LCD polarizer) | No verified catalogue case fits; Amphenol 112575 BNC with gasket and cap, Jacob JDAE12PA/SW vent (IP66/IP68 per DigiKey). Thickness stack unchecked. | Concept only |
 | LO accuracy | No TCXO; calibrate the 100 MHz LO offset once per unit | +-20 ppm of 100 MHz is 2 kHz against +-6 kHz ELT drift **[U]** and the Si4732 AFC pull-in of about 2.5 kHz. | Medium |
@@ -38,7 +38,7 @@ Documents: `bom.md` (parts with status and stock), `receiver.md` (signal, freque
 7. **ELT waveform and bearing accuracy are unverified.** The detector only labels, never gates. Measure accuracy in the field.
 
 ## Open owner decisions
-1. Display for the product: memory LCD or TFT.
+1. Display for the product: the colour banner (orange real, green exercise) favours the TFT; the memory LCD is monochrome and sunlight-readable. Colour TFT, or memory LCD plus a colour LED?
 2. The temperature the 4-5 h applies to, and the minimum operating temperature (the display, the IP67 speaker and the Si4732 sheet are rated to -20 C).
 3. Does "100 x 100 mm" mean external, how thick may the case be, and the IP target (IPX4 splash or IP67 immersion)?
 4. One large purchase given the lead times (about 30 ESP32-C6 modules, 25 Si4732, 25+ ADE-1L+, 20+ displays, cells and spares).

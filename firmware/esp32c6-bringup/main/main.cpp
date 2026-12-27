@@ -4,7 +4,7 @@
 // NOT YET RUN ON HARDWARE. It exercises the pieces the real design needs, with the portable
 // `sniffer` core doing the signal handling:
 //   - chip identity and revision (log)
-//   - ST7789 display: channel banner (solid = REAL, hatched = EXERCISE), live bar + peak tick
+//   - ST7789 display: channel banner (solid orange = REAL, green hatched = EXERCISE), live bar + peak tick
 //   - ADC on an analog test pin with curve-fitting calibration -> RssiFilter -> PeakHold -> pitch
 //   - LEDC square-wave tone whose pitch follows the level, muted while the channel is unknown
 //   - SPDT channel switch through ChannelSelector (two separate inputs, open wire = Unknown)
@@ -75,7 +75,8 @@ constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
 }
 constexpr uint16_t kBlack = rgb565(0, 0, 0);
 constexpr uint16_t kWhite = rgb565(255, 255, 255);
-constexpr uint16_t kYellow = rgb565(255, 200, 0);
+constexpr uint16_t kOrange = rgb565(255, 140, 0);
+constexpr uint16_t kDarkGreen = rgb565(0, 110, 40);
 constexpr uint16_t kGrey = rgb565(40, 40, 40);
 constexpr uint16_t kGreen = rgb565(0, 200, 80);
 constexpr uint16_t kRed = rgb565(230, 40, 40);
@@ -86,15 +87,16 @@ void fill_rect(int x, int y, int w, int h, uint16_t color) {
   for (int r = 0; r < h; ++r) draw_row(x, y + r, w, row);
 }
 
-// Solid band for the real channel, diagonal yellow/black hatching for the exercise channel and a
-// dim grey band while the switch position is unknown, so the channel never relies on colour alone.
+// Solid orange band for the real channel, green band with darker diagonal hatching for the exercise
+// channel (owner's colours), and a dim grey band while the switch position is unknown. The hatching
+// keeps the channel readable without colour (orange and green can be confused with some colour vision).
 void draw_banner(sniffer::Channel ch) {
   static uint16_t row[kLcdWidth];
   for (int y = 0; y < 60; ++y) {
     for (int x = 0; x < kLcdWidth; ++x) {
       uint16_t c = kGrey;
-      if (ch == sniffer::Channel::Real) c = kWhite;
-      else if (ch == sniffer::Channel::Exercise) c = (((x + y) / 12) % 2) ? kYellow : kBlack;
+      if (ch == sniffer::Channel::Real) c = kOrange;
+      else if (ch == sniffer::Channel::Exercise) c = (((x + y) / 12) % 2) ? kGreen : kDarkGreen;
       row[x] = c;
     }
     draw_row(0, y, kLcdWidth, row);

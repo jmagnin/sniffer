@@ -15,8 +15,8 @@ Legend: **[V]** read in a source (URL given); **[U]** unverified (judgment, owne
 
 | Position | Label | Case marking |
 |---|---|---|
-| A | `REEL / REAL  121.500` | solid |
-| B | `EXERCICE / EXERCISE  121.375` | hatched (colour is a bonus, never the only cue) |
+| A | `REEL / REAL  121.500` | **orange**, solid |
+| B | `EXERCICE / EXERCISE  121.375` | **green**, hatched (the hatching keeps the channel readable without colour) |
 
 The switch position is the state: nothing is stored, so after a battery swap the channel cannot disagree with the switch. Both throws go to separate MCU inputs, so an open wire reads Unknown rather than a valid position (`ChannelSelector`, `channel.h`).
 
@@ -47,7 +47,7 @@ REAL (switch A)                              EXERCISE (switch B)
 ```
 
 Banner rules (design intent; the banner, its two styles and the Unknown state exist in the bring-up project, the rest is **proposal, not in code**):
-1. The channel is carried by shape and text, not colour: solid versus hatched band, `ELT` versus `EXO`, solid versus dashed bar outline.
+1. **Colours (owner): orange banner for a real search, green for an exercise.** The channel is also carried by shape and text, so it never depends on colour alone (orange and green can be confused with some colour vision, and a monochrome or sunlit display loses colour): solid versus hatched band, `ELT` versus `EXO`, solid versus dashed bar outline. **Colours need a colour display: the Sharp LS013B7DH03 memory LCD is monochrome (to confirm in its spec), so this requirement favours the ST7789 TFT or adds a separate colour LED.**
 2. In night mode the banner stays at minimum but non-zero contrast. Blanking of the content area (interval undecided; 10 s used as a placeholder) never applies to the banner. Audio continues while the content is blanked.
 3. While the switch reads Unknown (both or neither contact closed, or not yet stable) the banner shows `CANAL ?` (grey in the bring-up project) and the receiver is muted.
 4. Status icon: `ELT` (REAL) or `EXO` (EXERCISE) when `SweepLabeller` returns `SweepTone`; `PORTEUSE / CARRIER` for `Carrier`; blank for `None`.
