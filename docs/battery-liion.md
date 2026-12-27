@@ -41,5 +41,12 @@ Price at 15 pieces is not published; use the 10-piece tier, or the 70-piece tier
 ## Bench tests
 Discharge to the cutoff at 20 C and at 0 C with the real load, 5 h target; divider accuracy on the ESP32-C6 ADC; converter behaviour at the cell's low end and with EN low; spray test of the battery door; cell fit in the holder.
 
+## Safety and transport (only what the agent could cite)
+- **Cell claims:** Jauch states UN 38.3 and IEC 62133-2 "YES" for its 18650 and its pouch cell. These are maker claims, no certificates seen. Delivery state of charge is max 30 %.
+- **DigiKey** says of the Jauch 18650: "This product contains Lithium. Air shipments of this product are unavailable at this time." (ground only).
+- **IATA 2026 lithium battery guidance** (https://www.iata.org/contentassets/05e6d8742b0047259bf3a700bc9d42b9/lithium-battery-guidance-document.pdf): spare cells packed by themselves (PI 965) must be at 30 % state of charge or less and cannot go on passenger aircraft without approval; batteries packed with equipment (PI 966) must be at 30 % or less; for batteries contained in equipment (PI 967) 30 % is "strongly recommended", not mandatory. The IATA lithium page says "spare batteries are not allowed in checked baggage".
+- **EU Regulation 2023/1542** (https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R1542): Article 11(1) requires portable batteries to be "readily removable and replaceable by the end-user", and Article 96(2)(a) says Article 11 applies from 18 February 2027. **The removable 18650 design is consistent with that requirement**; whether units handed to volunteers count as "placed on the market" is unclear (not researched).
+- **Not researched:** ADR road transport rules, and any cell certificates.
+
 ## Not done / open
-Safety and transport notes beyond the items above (the agent's report was cut off before its air-transport section); the sealed door design; programming access with no USB-C port; which external charger to buy (generic Li-ion charger with 0-45 C charging).
+The sealed door design; programming access with no USB-C port; which external charger to buy (generic Li-ion charger with 0-45 C charging).
