@@ -27,6 +27,8 @@ Targets the owner's Waveshare ESP32-C6-LCD-1.3 dev board (pin map in `../docs/de
 export IDF_TOOLS_PATH="$HOME/git/jmagnin/source/.espressif"; . ~/git/jmagnin/source/esp-idf/export.sh
 cd firmware/esp32c6-bringup && idf.py set-target esp32c6 && idf.py build
 ```
+To flash the owner's board over its own USB-C port (it appears as `/dev/cu.usbmodem101`; if it does not enter download mode, hold BOOT and tap RST): `idf.py -p /dev/cu.usbmodem101 flash monitor`. **Flashing overwrites what is on the board, so it needs the owner's go-ahead.** With nothing wired, both channel-switch inputs float high and the banner shows the grey UNKNOWN state; briefly jumper GPIO17 (REAL) or GPIO3 (EXERCISE) to GND to see the solid or hatched banner.
+
 The detector is not connected, so the RSSI level is a stand-in (millivolts / 24 mV per dB). The dev board exposes only about 7 free GPIOs, so the attenuator, LNA bypass and amplifier shutdown are not exercised.
 
 ## Status
