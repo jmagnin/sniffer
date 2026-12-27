@@ -24,4 +24,4 @@ MIT licensed (see `../LICENSE`). Independent implementation: no code, text or la
 Core logic only. **Placeholder values**: the auto-range window (20 to 55 dB raw) and the sweep parameters
 are not measured. The first needs the receiver bench test (docs/architecture.md, risk 1). The second comes
 from a secondary source and must be tuned on real recordings. Hardware drivers (Si4732, display, audio,
-attenuator, MCU HAL) and the PlatformIO project are not written yet. The receiver and MCU choices (Si4732, STM32U073KCU6 or STM32U031K8U6) are unverified proposals from `../docs/reassessment.md`, not final.
+attenuator, MCU HAL) and the ESP-IDF project (the owner chose ESP-IDF and the ESP32-C6 on 2026-12-27) are not written yet. The receiver and MCU choices (Si4732, ESP32-C6) are unverified proposals from `../docs/reassessment.md`, not final.
