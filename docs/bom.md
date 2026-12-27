@@ -2,6 +2,8 @@
 
 Compiled 2026-12-27 from the readings listed below. This file lists only the parts of the current design. **Nothing here is bench-tested and no part has been ordered.**
 
+> **Sourcing rule (owner, 2026-12-27): all parts are bought from China.** `bom-china.md` is the purchasing list (LCSC numbers, stock, price, and what each substitution changes) and overrides the DigiKey stock and prices in the tables below, which are kept for the part rationale and lifecycle record.
+
 ## How to read this file
 
 - **Read dates.** Every price, stock and lead time is a snapshot. The "Read" column gives the date it was taken (all 2026): `12-13` (RF, display, audio, switch, enclosure parts) or `12-27` (ESP32-C6, battery, USB). Prices are DigiKey US in USD unless the cell says otherwise. "@10" is the 10-piece tier; DigiKey does not publish a 15-piece tier. Prices are snapshots, not quotes.
