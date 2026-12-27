@@ -1,6 +1,6 @@
 # YotasaweSniffer firmware
 
-MIT licensed (see `../LICENSE`). Independent implementation: no code, text or layout from the VK3YNG Foxhunt Sniffer, and its name is not used (name question pending: owner decision 13 in `../docs/reassessment.md`). Only the concept and the public MK4 manual (starting antenna dimensions, cited in `../docs/research/01-reference-design.md`) were used. It is not a clean-room design.
+MIT licensed (see `../LICENSE`). Independent implementation: no code, text or layout from the VK3YNG Foxhunt Sniffer, and its name is not used (the name question is open with the owner). Only the concept and the public MK4 manual (starting antenna dimensions, cited in `../docs/reference-design.md`) were used. It is not a clean-room design.
 
 ## Layout
 - `core/include/sniffer/`: portable, header-only C++17 logic. No heap, no exceptions, no hardware access.
@@ -32,7 +32,4 @@ To flash the owner's board over its own USB-C port (it appears as `/dev/cu.usbmo
 The detector is not connected, so the RSSI level is a stand-in (millivolts / 24 mV per dB). The dev board exposes only about 7 free GPIOs, so the attenuator, LNA bypass and amplifier shutdown are not exercised.
 
 ## Status
-Core logic only. **Placeholder values**: the auto-range window (20 to 55 dB raw) and the sweep parameters
-are not measured. The first needs the receiver bench test (docs/architecture.md, risk 1). The second comes
-from a secondary source and must be tuned on real recordings. Hardware drivers (Si4732, display, audio,
-attenuator, MCU HAL) and the ESP-IDF project (the owner chose ESP-IDF and the ESP32-C6 on 2026-12-27) are not written yet. The receiver and MCU choices (Si4732, ESP32-C6) are unverified proposals from `../docs/reassessment.md`, not final.
+The portable core and its 42 host tests are done. The ESP-IDF bring-up project builds and runs on the dev board. **Unmeasured defaults:** the auto-range window (20 to 55 dB raw) needs the receiver bench test (`../docs/bench-plan.md`, A1), and the sweep parameters come from a secondary source and must be tuned on real recordings (C1, C2). Not written yet: the Si4732, audio, attenuator and product-display drivers. The receiver (R1 with the Si4732) is untested (`../docs/receiver.md`); the MCU is the ESP32-C6 on ESP-IDF v5.5.7 (`../docs/esp32c6-evaluation.md`).

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""YotasaweSniffer battery-life model (arithmetic only, NOT a measurement).
+"""YotasaweSniffer runtime model (arithmetic only, NOT a measurement).
+
+Requirement (owner): 4-5 h of consecutive sniffing, powered by one protected Li-ion 18650.
 
 Every input carries a tag:
-  DS      figure read from a datasheet by a research agent (see docs/reassessment.md)
+  DS      figure read from a datasheet by a research agent (see docs/bom.md, docs/battery-liion.md)
   ASSUME  our assumption: nothing was read or measured
   UNKNOWN no reliable figure; the model sweeps a range instead of picking one
 
@@ -14,16 +16,19 @@ import math
 
 RAIL_V = 3.3
 
-# (name, mA at 3.3 V, tag, note)
-MCU_MA = 0.4  # DS x ASSUME: shared by the R1 and R3m models so a bench measurement updates both
-LCD_MA = 0.2  # ASSUME: shared likewise
+# ESP32-C6 supply current with the radio never started (datasheet Table 5-10, modem-sleep rows,
+# 3.3 V, 25 C): 80 MHz running 19 mA (peripheral clocks off) / 30 mA (on); 160 MHz 27 / 38 mA.
+ESP32_C6_MA = {"80 MHz, clocks on": 30.0, "160 MHz, clocks on": 38.0}
+MCU_MA = ESP32_C6_MA["160 MHz, clocks on"]  # DS: the planning figure
+DISPLAY_MA = 0.2  # ASSUME: a memory LCD; the ST7789 TFT with its backlight draws far more and is not modelled
 
+# (name, mA at 3.3 V, tag, note)
 LOADS_FIXED = [
-    ("Si4732 AM receive",         15.4, "DS",     "Si4730/31/34/35-D60 AM-mode table (sibling part); the Si4732-A10 has only a 2021 data short"),
-    ("MCU run ~8 MHz",             MCU_MA, "DS x ASSUME", "52 uA/MHz is the STM32U083 datasheet figure, 8 MHz and U073/U031 equivalence are assumptions; sleep duty ignored (pessimistic)"),
-    ("Memory LCD (static+update)", LCD_MA, "ASSUME", "margin; Sharp spec LD-26X06A says 12 uW typ / 50 uW at 1 Hz, a live bar updates faster (unmeasured)"),
-    ("Mixer ADE-1L+ (passive)",    0.0, "ASSUME", "a diode-ring mixer has no supply pin (physics); its datasheet was not readable; its cost is the LO drive below"),
-    ("PAM8302A idle (SHDN low)",   0.0, "DS",     "shutdown < 1 uA when the MCU holds SHDN low"),
+    ("Si4732 AM receive",      15.4, "DS",     "Si4730/31/34/35-D60 AM-mode table (sibling part); the Si4732-A10 has only a 2021 data short"),
+    ("ESP32-C6 (160 MHz)",     MCU_MA, "DS",   "datasheet Table 5-10, radio never started, peripheral clocks on"),
+    ("Display (memory LCD)",   DISPLAY_MA, "ASSUME", "margin; the display choice is open"),
+    ("Mixer ADE-1L+ (passive)", 0.0, "ASSUME", "a diode-ring mixer has no supply pin (physics); its cost is the LO drive below"),
+    ("PAM8302A idle (SHDN low)", 0.0, "DS",    "shutdown < 1 uA when the MCU holds SHDN low"),
 ]
 
 # Audio: PAM8302A awake Iq 4 mA [DS] + speaker power drawn from the rail.
@@ -33,32 +38,30 @@ CLASS_D_EFF = 0.8   # ASSUME: amplifier efficiency into the speaker
 AUDIO_DUTY = 0.7    # ASSUME: fraction of search time the tone is sounding
 
 # 100 MHz local oscillator incl. the +3 dBm drive into the ADE-1L+. UNKNOWN: the SiT8008
-# datasheet gives 3.8 mA typ / 4.5 mA max at 20 MHz only, its 100 MHz plot was not read
-# numerically, and a +3 dBm drive into 50 ohm adds about 7 mA (arithmetic). Review tracks
-# used 3, 4.5, 5.5 and 8 mA; the reviewer's planning figure is 8-12 mA.
+# datasheet gives 3.8 mA typ / 4.5 mA max at 20 MHz only, and a +3 dBm drive into 50 ohm
+# adds about 7 mA (arithmetic). Planning figure 8-12 mA.
 LO_MA_SWEEP = [3.0, 8.0, 12.0]
 
 # LNA scenarios (mA on the 3.3 V rail).
 LNA_SCENARIOS = [
-    ("none (default, prototype 1)", 0.0),
+    ("none", 0.0),
     ("TSY-13LNB+ 2.7 V [DS; 121 MHz unverified; needs an LDO]", 7.7),
-    ("SPF5043Z at 3 V [DS, track's read]", 25.0),
-    ("SPF5043Z at 5 V [DS] (overstates 3.3 V)", 46.0),
+    ("SPF5043Z at 3 V [DS]", 25.0),
 ]
 
 CONVERTER_EFF = 0.85  # ASSUME: TPS63900 curve read as about 87-94 % at 10-50 mA; 85 % is conservative
 CONVERTER_IQ_MA = 0.000075  # TPS63900 75 nA typ [DS], negligible
 
-CELL_AVG_V = 1.25  # ASSUME: average alkaline cell voltage over the discharge
-PACK_WH = {  # Ah of ONE cell x (cells x average cell voltage), series pack, capacity to 0.8 V/cell. ASSUME
-    "2xAA alkaline": 2.5 * 2 * CELL_AVG_V,
-    "3xAA alkaline": 2.5 * 3 * CELL_AVG_V,
-    "2xAAA alkaline": 1.0 * 2 * CELL_AVG_V,
-}
-COLD_CAPACITY_FACTOR = 0.7  # ASSUME: alkaline capacity at about 0 C (Duracell chart suggests about -30 %, unverified)
-CAPACITY_DERATE = 0.85  # ASSUME: real cells give less than the low-drain figure
-# Stranded capacity (not modelled): shutdown at 1.9 V pack and converter UVLO near 1.65 V stop use above 0.8 V/cell.
-# Not modelled: cold, self-discharge, battery-divider drain (about 19-57 uA), LNA/attenuator control currents.
+# Jauch LI18650JLS HB 3.35AH PROTECTED: 3,250 mAh min / 3,350 mAh typical at 0.2C [DS]; the model
+# uses the minimum. Average cell voltage is an ASSUME. The firmware shutdown near 3.0 V (the cell's
+# own protection cuts at about 2.5 V) strands a little capacity: covered by the derating.
+CELL_AH = 3.25
+CELL_AVG_V = 3.6
+PACK_WH = CELL_AH * CELL_AVG_V
+CAPACITY_DERATE = 0.85  # ASSUME
+COLD_CAPACITY_FACTOR = 0.7  # ASSUME: capacity at about 0 C, unverified (discharge range -20 to +55 C per the datasheet)
+TARGET_H = 5.0
+CONVERTER_MAX_MA = 400  # DS: TPS63900 features list, '> 400 mA for VI >= 2.0 V, VO = 3.3 V'; the 3.0-4.2 V cell range is above 2.0 V
 
 
 def rail_ma(lo_ma, lna_ma, speaker_mw):
@@ -67,66 +70,34 @@ def rail_ma(lo_ma, lna_ma, speaker_mw):
     return fixed + lo_ma + audio + lna_ma
 
 
-def hours(pack_wh, rail_current_ma):
+def hours(rail_current_ma):
     p_rail_w = RAIL_V * rail_current_ma / 1000.0
-    p_batt_w = p_rail_w / CONVERTER_EFF + CONVERTER_IQ_MA / 1000.0 * 2.5
-    return pack_wh * CAPACITY_DERATE / p_batt_w
-
-
-# R3m (paper fallback): ADE-1L+, Si5351 LO at 143 MHz, 21.4 MHz crystal filter, IF amp, AD8310; no Si4732.
-# Si5351 22 mA core (3 outputs, datasheet) + about 8 mA drive (arithmetic); AD8310 8 mA typ (datasheet);
-# the IF amplifier has NO selected part, so its current is swept. Reviewer's runs: 22-27 h on 2 x AA.
-R3M_LOADS = [
-    ("Si5351 core + one 143 MHz output", 30.0, "DS x ASSUME"),
-    ("AD8310 log detector",               8.0, "DS"),
-    ("MCU + LCD",                         MCU_MA + LCD_MA, "DS x ASSUME"),
-]
-R3M_IF_AMP_SWEEP = [5.0, 15.0]
-
-
-def r3m_rail_ma(if_amp_ma, speaker_mw):
-    audio = AUDIO_DUTY * (PAM_AWAKE_MA + speaker_mw / CLASS_D_EFF / RAIL_V)
-    return sum(ma for _, ma, _ in R3M_LOADS) + if_amp_ma + audio
+    p_batt_w = p_rail_w / CONVERTER_EFF + CONVERTER_IQ_MA / 1000.0 * 3.6
+    return PACK_WH * CAPACITY_DERATE / p_batt_w
 
 
 def main():
+    mw = SPEAKER_MW_BY_LEVEL["normal 20 mW"]
+    print(f"Cell: {CELL_AH} Ah x {CELL_AVG_V} V = {PACK_WH:.1f} Wh (assumed average voltage), derate {CAPACITY_DERATE:.0%}, converter {CONVERTER_EFF:.0%}")
     print("Fixed rail loads (mA at 3.3 V):")
     for name, ma, tag, note in LOADS_FIXED:
         print(f"  {ma:5.1f}  [{tag:6}] {name}: {note}")
-    print(f"  LO incl. mixer drive [UNKNOWN]: swept {LO_MA_SWEEP} mA")
-    print(f"  audio: duty {AUDIO_DUTY:.0%} x (PAM awake {PAM_AWAKE_MA} mA + speaker power / {CLASS_D_EFF} / {RAIL_V} V)")
-    print(f"  converter efficiency {CONVERTER_EFF:.0%} [ASSUME], capacity derate {CAPACITY_DERATE:.0%} [ASSUME]\n")
-    mw = SPEAKER_MW_BY_LEVEL["normal 20 mW"]
-    for pack, wh in PACK_WH.items():
-        print(f"{pack}: {wh:.2f} Wh nominal (typical, unverified); hours at normal audio (20 mW), alkaline, room temperature")
-        print(f"  {'LNA scenario':58} | " + " | ".join(f"LO {lo:4.0f} mA" for lo in LO_MA_SWEEP))
-        for name, lna in LNA_SCENARIOS:
-            cells = [f"{hours(wh, rail_ma(lo, lna, mw)):6.1f} h" for lo in LO_MA_SWEEP]
-            print(f"  {name:58.58} | " + " | ".join(f"{c:>10}" for c in cells))
-        print()
-    print("R3m paper fallback (no Si4732, IF amp has no part: swept), 2xAA alkaline, normal audio:")
-    for amp in R3M_IF_AMP_SWEEP:
-        print(f"  IF amp {amp:4.0f} mA -> rail {r3m_rail_ma(amp, mw):5.1f} mA -> {hours(PACK_WH['2xAA alkaline'], r3m_rail_ma(amp, mw)):5.1f} h")
+    print(f"  LO incl. mixer drive [UNKNOWN]: swept {LO_MA_SWEEP} mA; audio duty {AUDIO_DUTY:.0%}\n")
+
+    print("Hours at normal audio (20 mW), room temperature:")
+    print(f"  {'LNA scenario':58} | " + " | ".join(f"LO {lo:4.0f} mA" for lo in LO_MA_SWEEP))
+    for name, lna in LNA_SCENARIOS:
+        cells = [f"{hours(rail_ma(lo, lna, mw)):6.1f} h" for lo in LO_MA_SWEEP]
+        print(f"  {name:58.58} | " + " | ".join(f"{c:>10}" for c in cells))
     print()
-    # Owner requirement (2026-12-27): 4-5 h of consecutive sniffing. 24/48 h below are the superseded proposal.
-    print("Requirement check: 5 h consecutive sniffing, rail current allowed (LO + LNA = rail minus the fixed loads and audio), rounded DOWN:")
-    for pack, wh in PACK_WH.items():
-        row = []
-        for label, factor, speaker in (("room, normal audio", 1.0, "normal 20 mW"), ("cold 0 C, loud audio", COLD_CAPACITY_FACTOR, "loud 50 mW")):
-            base_s = rail_ma(0.0, 0.0, SPEAKER_MW_BY_LEVEL[speaker])
-            budget = wh * CAPACITY_DERATE * factor * CONVERTER_EFF / (RAIL_V * 5.0 / 1000.0)
-            row.append(f"{label}: rail <= {math.floor(budget)} mA, LO + LNA <= {math.floor(budget - base_s)} mA")
-        print(f"  {pack:16} " + " | ".join(row))
-    print()
-    print("(Former 24/48 h proposal, superseded by the 4-5 h requirement:)")
-    # Whole-rail budget needed for a target, and what is left for the LO plus LNA.
-    base = rail_ma(0.0, 0.0, mw)
-    for target in (24.0, 48.0):
-        for pack in ("2xAA alkaline", "3xAA alkaline"):
-            wh = PACK_WH[pack]
-            budget = wh * CAPACITY_DERATE * CONVERTER_EFF / (RAIL_V * target / 1000.0)
-            loud = rail_ma(0.0, 0.0, SPEAKER_MW_BY_LEVEL["loud 50 mW"])
-            print(f"{pack}: {target:.0f} h (alkaline, room temperature) allows {math.floor(budget)} mA on the rail -> LO + LNA <= {math.floor(budget - base)} mA at normal audio, <= {math.floor(budget - loud)} mA at loud audio (50 mW); limits rounded DOWN")
+
+    print(f"Requirement check: {TARGET_H:.0f} h of consecutive sniffing, rail current allowed, rounded DOWN:")
+    base = rail_ma(0.0, 0.0, SPEAKER_MW_BY_LEVEL["normal 20 mW"])
+    base_loud = rail_ma(0.0, 0.0, SPEAKER_MW_BY_LEVEL["loud 50 mW"])
+    for label, factor, b in (("room temperature, normal audio", 1.0, base), ("0 C (capacity factor %.1f), loud audio" % COLD_CAPACITY_FACTOR, COLD_CAPACITY_FACTOR, base_loud)):
+        budget = PACK_WH * CAPACITY_DERATE * factor * CONVERTER_EFF / (RAIL_V * TARGET_H / 1000.0)
+        print(f"  {label}: energy-only ceiling, rail <= {math.floor(budget)} mA, so LO + LNA <= {math.floor(budget - b)} mA after the fixed loads and audio")
+    print(f"  These ceilings count stored energy only. The usable current is also limited by what the converter can deliver: the TPS63900 datasheet features list '> {CONVERTER_MAX_MA} mA output current for VI >= 2.0 V, VO = 3.3 V' (load curves not read).")
 
 
 if __name__ == "__main__":

@@ -48,7 +48,7 @@ class AutoRange {
   }
 
   // Install MEASURED insertion loss per range (per-unit, per-channel calibration,
-  // see docs/research/04-firmware-ux.md 4.6). Returns false and leaves the current
+  // see docs/firmware-ux.md section 7). Returns false and leaves the current
   // table untouched if the table is empty, not non-decreasing from loss_db[0] >= 0,
   // has a non-finite entry, has the current range beyond the new table (call reset() first), or has a step so large that a step up would drop the reading below low_db
   // (the ranger would oscillate): each adjacent step must be smaller than

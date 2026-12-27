@@ -6,7 +6,7 @@
 
 namespace sniffer {
 
-// Peak marker per docs/research/04-firmware-ux.md 2.4: hold for 5 s, then decay
+// Peak marker per docs/firmware-ux.md section 6 (PeakHold): hold for 5 s, then decay
 // about 1 dB per 3 s. A reading 20 dB or more below the peak starts a new search
 // (the old peak becomes a stale reference) and replaces it. Not implemented here:
 // the ~30 s without-signal reset and the reset on an attenuator step, which need

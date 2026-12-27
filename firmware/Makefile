@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Host tests for the portable core. No hardware, no PlatformIO needed.
+# Host tests for the portable core. No hardware and no ESP-IDF needed.
 CXX ?= c++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -fsanitize=address,undefined -g
 

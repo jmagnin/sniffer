@@ -5,16 +5,16 @@
 // `sniffer` core doing the signal handling:
 //   - chip identity and revision (log)
 //   - ST7789 display: channel banner (solid = REAL, hatched = EXERCISE), live bar + peak tick
-//   - ADC on the RSSI pin with curve-fitting calibration -> RssiFilter -> PeakHold -> pitch
+//   - ADC on an analog test pin with curve-fitting calibration -> RssiFilter -> PeakHold -> pitch
 //   - LEDC square-wave tone whose pitch follows the level, muted while the channel is unknown
 //   - SPDT channel switch through ChannelSelector (two separate inputs, open wire = Unknown)
-//   - I2C bus scan (look for the Si5351 at 0x60) on the free header pins
+//   - I2C bus scan on the free header pins (R1 uses the Si4732; 0x60 is the Si5351 of the R3m fallback)
 //   - the BOOT button resets the peak (MARK)
 // The 2.4 GHz radios are never started: Bluetooth and 802.15.4 are off in sdkconfig.defaults and
 // the Wi-Fi stack is not linked (MINIMAL_BUILD in CMakeLists.txt).
 //
-// Bring-up level mapping: the detector is not connected yet, so the RSSI level is modelled as
-// millivolts / 24 mV per dB (the AD8310 nominal slope). Replace it when a real detector is wired.
+// Bring-up level mapping: no receiver is connected yet, so the ADC level is modelled as millivolts /
+// 24 mV per dB (the AD8310 nominal slope), a stand-in. In R1 the real RSSI comes from the Si4732.
 
 #include <cstdint>
 #include <cstdio>
@@ -272,7 +272,7 @@ void scan_i2c() {
       ++faults;
     }
   }
-  if (!found && !faults) ESP_LOGW(TAG, "I2C scan: nothing found (expected until an Si5351 is wired to the header)");
+  if (!found && !faults) ESP_LOGW(TAG, "I2C scan: nothing found (expected until the Si4732, or an Si5351 for R3m, is wired to the header)");
 }
 
 }  // namespace

@@ -12,7 +12,7 @@ namespace sniffer {
 // slow-release one-pole filter (follows a rising signal quickly, decays slowly).
 // The filter is specified by TIME CONSTANTS and the sampling interval, so its
 // response in seconds does not change with the RSSI rate. Defaults follow
-// docs/research/04-firmware-ux.md 2.2 (display path: attack about 60-100 ms,
+// docs/firmware-ux.md section 6 (RssiFilter) (display path: attack about 60-100 ms,
 // release about 400-800 ms). Make a second instance with attack_tau_ms = 30 for
 // the audio pitch path. The median adds a delay of about two samples.
 class RssiFilter {

@@ -2,9 +2,7 @@
 CONFIG_IDF_TARGET="esp32c6"
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
-# The 2.4 GHz radios are never started. Bluetooth and 802.15.4 are switched off here. The Wi-Fi
-# switch (ESP_WIFI_ENABLED) cannot be turned off from this file in v5.5.7 (it stays y); CMakeLists.txt
-# uses MINIMAL_BUILD so the Wi-Fi stack is not linked (verified: no wifi/lwip/phy components).
-CONFIG_BT_ENABLED=n
-CONFIG_IEEE802154_ENABLED=n
+# The 2.4 GHz radios are never started. CMakeLists.txt uses MINIMAL_BUILD, so only the components that
+# main requires are built: no Wi-Fi, Bluetooth, 802.15.4, networking or coexistence code is linked
+# (checked by listing the built components). No radio Kconfig switch is needed here.
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
