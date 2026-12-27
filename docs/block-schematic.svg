@@ -76,8 +76,8 @@
   <!-- UI -->
   <rect x="500" y="300" width="170" height="190" fill="#fff4d6" stroke="#333" stroke-width="1.5"/>
   <text x="585" y="320" text-anchor="middle" font-weight="bold">User interface</text>
-  <text x="585" y="342" text-anchor="middle" font-size="11">Display: choice OPEN [U]</text>
-  <text x="585" y="356" text-anchor="middle" font-size="11">memory LCD or TFT, SPI</text>
+  <text x="585" y="342" text-anchor="middle" font-size="11">Colour TFT display [U]</text>
+  <text x="585" y="356" text-anchor="middle" font-size="11">ST7789-class, SPI</text>
   <text x="585" y="370" text-anchor="middle" font-size="11">channel banner, bar graph</text>
   <text x="585" y="392" text-anchor="middle" font-size="10">3 buttons: POWER, AUDIO, MARK</text>
   <text x="585" y="414" text-anchor="middle" font-size="11">SPDT channel switch:</text>

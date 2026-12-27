@@ -22,8 +22,8 @@
     <text x="31.5" y="21.6" font-size="2.2" text-anchor="middle" fill="#ddd">channel banner, always on</text>
     <rect x="12" y="25" width="30" height="5" fill="#777"/><rect x="12" y="25" width="18" height="5" fill="#eee"/>
     <text x="31.5" y="35" font-size="2.2" text-anchor="middle" fill="#ddd">bar graph + peak tick</text>
-    <text x="31.5" y="41" font-size="2.2" text-anchor="middle" fill="#ddd">display ? (OPEN: memory LCD</text>
-    <text x="31.5" y="44" font-size="2.2" text-anchor="middle" fill="#ddd">or TFT), outline ?</text>
+    <text x="31.5" y="41" font-size="2.2" text-anchor="middle" fill="#ddd">colour TFT display ?</text>
+    <text x="31.5" y="44" font-size="2.2" text-anchor="middle" fill="#ddd">(panel not yet chosen), outline ?</text>
 
     <!-- RF shield can -->
     <rect x="58" y="7" width="28" height="30" fill="#b8b8b8" stroke="#444" stroke-width="0.25"/>
@@ -152,7 +152,7 @@
   <g transform="translate(830,690)" font-size="13">
     <text font-weight="bold" font-size="15">Open</text>
     <text y="22">- Every outline marked ? is an unverified placeholder.</text>
-    <text y="40">- Display choice: memory LCD or TFT (OPEN).</text>
+    <text y="40">- Colour TFT panel not yet chosen.</text>
     <text y="58">- Cell + holder + display stack + speaker must fit</text>
     <text y="74">  the enclosure depth (not yet checked).</text>
     <text y="92">- The 90 x 90 mm PCB does not fit the Hammond</text>

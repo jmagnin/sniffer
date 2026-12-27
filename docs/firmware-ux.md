@@ -31,7 +31,7 @@ The switch position is the state: nothing is stored, so after a battery swap the
 In the bring-up project the board's BOOT button (GPIO9) stands in for MARK and a short press resets the peak hold. Setup (language, calibration entry; proposal) is entered by holding POWER + MARK while powering on; the channel is never changed from setup, only by the switch. Auto power-off after inactivity is not decided. Marks have no storage or export path yet.
 
 ## 3. Display
-Product display is open: Sharp LS013B7DH03 memory LCD (sunlight readable, supply 2.7-3.3 V, -20 to +70 C, current specified only at a 1 Hz update, so current at a live-bar rate is unmeasured) against the ST7789 TFT on the dev board (`architecture.md`, `bom.md`). No separate backlight is part of the design (the dev board's TFT has one, GPIO22), so night mode is an inverted, dimmed image.
+Product display: a **colour TFT** (owner decision; the dev board's 1.3 in IPS ST7789V2 240 x 240 is the reference, the product panel is being chosen; see `bom.md`). Sunlight readability and cold behaviour are bench tests.
 
 Single screen, landscape, no paging. The top band is the **persistent channel banner**: always drawn, never blanked, never covered, present in every mode including night mode.
 
@@ -47,7 +47,7 @@ REAL (switch A)                              EXERCISE (switch B)
 ```
 
 Banner rules (design intent; the banner, its two styles and the Unknown state exist in the bring-up project, the rest is **proposal, not in code**):
-1. **Colours (owner): orange banner for a real search, green for an exercise.** The channel is also carried by shape and text, so it never depends on colour alone (orange and green can be confused with some colour vision, and a monochrome or sunlit display loses colour): solid versus hatched band, `ELT` versus `EXO`, solid versus dashed bar outline. **Colours need a colour display: the Sharp LS013B7DH03 memory LCD is monochrome (to confirm in its spec), so this requirement favours the ST7789 TFT or adds a separate colour LED.**
+1. **Colours (owner): orange banner for a real search, green for an exercise.** The channel is also carried by shape and text, so it never depends on colour alone (orange and green can be confused with some colour vision, and a monochrome or sunlit display loses colour): solid versus hatched band, `ELT` versus `EXO`, solid versus dashed bar outline.
 2. In night mode the banner stays at minimum but non-zero contrast. Blanking of the content area (interval undecided; 10 s used as a placeholder) never applies to the banner. Audio continues while the content is blanked.
 3. While the switch reads Unknown (both or neither contact closed, or not yet stable) the banner shows `CANAL ?` (grey in the bring-up project) and the receiver is muted.
 4. Status icon: `ELT` (REAL) or `EXO` (EXERCISE) when `SweepLabeller` returns `SweepTone`; `PORTEUSE / CARRIER` for `Carrier`; blank for `None`.
@@ -201,7 +201,7 @@ Wavelength at 121.5 MHz is 299.79 / 121.5 = 2.47 m (computed), so the body, hand
 - How demodulated audio reaches the MCU, and the tone estimator that feeds `SweepLabeller`.
 - Si4732 retune and settling time between channels, RSSI window and AGC behaviour at 2-4 Hz, attenuator step values, LO offset (`bench-plan.md`, `receiver.md`); until then the `AutoRange` defaults are placeholders.
 - Speaker choice and low-frequency response against the 300 Hz sweep end; the pitch range follows.
-- Production display (memory LCD or TFT) and its live-update current.
+- Production colour TFT panel, its readability in sun and its current with the backlight.
 - Cue shapes, splash, pulsed EXERCISE tone and 30 s reminder, night-mode blanking interval, auto power-off: undecided or untested.
 - MARK storage and export; the production pin for MARK now that GPIO9 is the BOOT pad.
 - Battery thresholds, TPS63900 EN-low behaviour, divider accuracy on the ESP32-C6 ADC.

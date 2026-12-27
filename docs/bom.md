@@ -83,20 +83,11 @@ Notes:
 - Modules are pre-certified (CE, FCC for the radio). Regulatory status of the assembled receive-only product is unresolved.
 - The prototype flashes over the dev board's own USB-C.
 
-## 3. Display (OPEN)
+## 3. Display (colour TFT, panel being selected)
 
-The product display is undecided: the Sharp memory LCD (sunlight-readable, reflective) versus the colour ST7789 TFT already on the dev board. The TFT has no price in the sources.
+The owner requires a colour display for the product (orange banner for a real search, green for an exercise). The prototype uses the dev board's 1.3 in IPS ST7789V2 240 x 240 panel, which Waveshare does not sell on its own as far as could be verified. The product panel is being researched; **no price is included for it or for its connector until it is chosen.** The Sharp LS013B7DH03 memory LCD (monochrome) and its Panasonic AYF531035 connector are no longer in the design.
 
-| Role | Part | Status as read | Stock | Lead | Price | Basis, Read | Source |
-|---|---|---|---|---|---|---|---|
-| Display candidate | Sharp **LS013B7DH03** (1.28", 128 x 128, reflective, no backlight; sole source) | DigiKey "Active"; Sharp page unread | 33,295 | 28 wk | $9.60 @10 | SH, 12-13 | https://www.digikey.com/en/products/detail/sharp-microelectronics/LS013B7DH03/5300387 |
-| FPC connector for the above | Panasonic **AYF531035** (10 position, 0.5 mm, series Y5B) | DigiKey "Active"; Panasonic page unread | 14,875 | 17 wk | $0.88 @1; $0.745 @10 | FH-DK, 12-13 | https://www.digikey.com/en/products/detail/panasonic-industry/AYF531035/2402937 |
-
-Notes (spec LD-26X06A, dated 2014, as read by the mechanical track):
-- Supply 2.7-3.3 V (3.6 V abs max), -20 to +70 C, needs a VCOM toggle (1 Hz or faster) from the MCU. 12 uW typ / 50 uW at 1 Hz; power at a live update rate is UNVERIFIED (spec gives 1 Hz only).
-- The spec bans chloroprene and oxime-cure silicone near the polarizer (hence NBR or EPDM seals).
-- UNVERIFIED: that the Sharp FPC tail matches the Panasonic connector (pad side and tail thickness). Check before the PCB order.
-- Cold behaviour at -20 C and sunlight readability are bench items.
+Bench items: readability in direct sun, cold behaviour at the panel's rated minimum (check its datasheet), current with the backlight at full and dimmed brightness, and that the 3.3 V rail suits the panel's supply and logic levels.
 
 ## 4. Audio amplifier and speaker
 
@@ -235,8 +226,7 @@ Sum of the prices in the tables above for one unit, USD, arithmetic only. It mix
 | USB4105-GF-A + USBLC6-2SC6 @10 | 1.05 |
 | **Subtotal without display and speaker** | **66.41** |
 | Speaker (OPEN): CMS-405-158N-67 @10 / AS04008PS-4W-WR-R @10 | 3.452 / 5.753 |
-| Display (OPEN): LS013B7DH03 @10 + AYF531035 @10 | 10.345 (the ST7789 option has no price) |
-| **Total of priced rows, Sharp display** | **80.21 with CMS-405-158N-67; 82.51 with AS04008PS-4W-WR-R** |
-| Total of priced rows, dev-board TFT (unpriced) | 69.86 with CMS-405-158N-67; 72.16 with AS04008PS-4W-WR-R |
+| Display and its connector | not priced until the panel is chosen |
+| **Total of priced rows (no display)** | **69.86 with CMS-405-158N-67; 72.16 with AS04008PS-4W-WR-R** |
 
 This is a lower bound, not a budget: it leaves out every item in the exclusion list above.

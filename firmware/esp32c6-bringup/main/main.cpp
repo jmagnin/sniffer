@@ -16,6 +16,7 @@
 // Bring-up level mapping: no receiver is connected yet, so the ADC level is modelled as millivolts /
 // 24 mV per dB (the AD8310 nominal slope), a stand-in. In R1 the real RSSI comes from the Si4732.
 
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -48,6 +49,27 @@ namespace {
 constexpr float kMvPerDb = 24.0f;       // AD8310 nominal slope, stand-in for the real detector
 constexpr float kMaxLevelDb = 130.0f;   // matches AutoRange::max_level_db() with the defaults
 constexpr int kLoopMs = 50;
+
+// Mock RSSI so the bar graph and peak tick can be seen without a receiver. Set to false to use the
+// ADC test pin instead. The 40 s cycle mimics a search: a ramp up as the operator closes in, a slow
+// sweep of the antenna around the beacon direction (the level swings 81-95 dB, less than the 20 dB
+// "new search" drop, so the peak tick holds near the top), then a drop to 35 dB (the operator moved
+// away: the peak restarts) and a new ramp. A little deterministic ripple stands in for noise.
+constexpr bool kMockData = true;
+
+float mock_level_db(uint32_t ms) {
+  const float t = static_cast<float>(ms % 40000) / 1000.0f;
+  float base;
+  if (t < 6.0f) base = 30.0f + 60.0f * (t / 6.0f);                              // closing in
+  else if (t < 30.0f) base = 88.0f + 7.0f * sinf(6.2831853f * (t - 6.0f) / 6.0f);   // sweeping
+  else if (t < 34.0f) base = 35.0f;                                             // moved away
+  else base = 35.0f + 55.0f * ((t - 34.0f) / 6.0f);                             // new approach
+  const float ms_f = static_cast<float>(ms);
+  float v = base + 1.5f * sinf(ms_f * 0.0113f) + 1.0f * sinf(ms_f * 0.0271f);
+  if (v < 0.0f) v = 0.0f;
+  if (v > kMaxLevelDb) v = kMaxLevelDb;
+  return v;
+}
 
 uint32_t now_ms() { return static_cast<uint32_t>(esp_timer_get_time() / 1000); }
 
@@ -114,7 +136,8 @@ void draw_bar(float level_db, float peak_db, bool has_peak, sniffer::Channel ch)
   int px = static_cast<int>(peak_db / kMaxLevelDb * kLcdWidth);
   if (px < 0) px = 0;
   if (px > kLcdWidth - 3) px = kLcdWidth - 3;
-  const uint16_t color = (ch == sniffer::Channel::Unknown) ? kRed : kGreen;
+  // Same colours as the banner: orange for a real search, green for an exercise, red while the channel is unknown.
+  const uint16_t color = (ch == sniffer::Channel::Real) ? kOrange : (ch == sniffer::Channel::Exercise) ? kGreen : kRed;
   for (int r = 0; r < h + 2 * margin; ++r) {
     const int y = y0 - margin + r;
     const bool in_bar = y >= y0 && y < y0 + h;
@@ -296,6 +319,7 @@ extern "C" void app_main(void) {
   sniffer::ChannelSelector chan(30);
   sniffer::Channel shown = sniffer::Channel::Unknown;
   draw_banner(shown);
+  if (kMockData) fill_rect(kLcdWidth - 18, kLcdHeight - 18, 14, 14, rgb565(220, 0, 220));  // on-screen mock-data marker
   uint32_t last_log = 0;
   bool mark_prev = false;
   TickType_t next_wake = xTaskGetTickCount();
@@ -324,18 +348,22 @@ extern "C" void app_main(void) {
 
     const int mv = read_mv(g_rssi_ch, g_cali_rssi);
     const bool adc_ok = mv >= 0;  // a failed read is not a zero-level measurement
-    const float raw_db = adc_ok ? mv / kMvPerDb : 0.0f;
+    const bool have_sample = kMockData || adc_ok;
+    const float raw_db = kMockData ? mock_level_db(t) : (adc_ok ? mv / kMvPerDb : 0.0f);
     float level = rssi.value();
-    if (adc_ok) level = rssi.update(raw_db);
-    if (adc_ok && rssi.has_value() && !chan.muted()) peak.update(level, t);
+    if (have_sample) level = rssi.update(raw_db);
+    // With mock data the bar and peak run whatever the switch says (so they can be seen on the bench);
+    // the tone stays muted unless a channel is committed.
+    const bool shown_live = have_sample && rssi.has_value() && (kMockData || !chan.muted());
+    if (shown_live) peak.update(level, t);
 
-    const bool live = adc_ok && rssi.has_value() && !chan.muted();
-    draw_bar(live ? level : 0.0f, peak.has_peak() ? peak.peak() : 0.0f, peak.has_peak(), shown);
-    set_tone(live ? sniffer::level_to_pitch_hz(level) : 0.0f, live);
+    draw_bar(shown_live ? level : 0.0f, peak.has_peak() ? peak.peak() : 0.0f, peak.has_peak(), shown);
+    const bool tone_on = shown_live && !chan.muted();
+    set_tone(tone_on ? sniffer::level_to_pitch_hz(level) : 0.0f, tone_on);
 
     if (t - last_log >= 500) {
       last_log = t;
-      ESP_LOGI(TAG, "rssi %d mV -> %.1f dB (filtered %.1f), peak %.1f, battery pin %d mV", mv, raw_db,
+      ESP_LOGI(TAG, "%s rssi %d mV -> %.1f dB (filtered %.1f), peak %.1f, battery pin %d mV", kMockData ? "MOCK" : "adc", mv, raw_db,
                level, peak.has_peak() ? peak.peak() : 0.0f, read_mv(g_bat_ch, g_cali_bat));
     }
     // Fixed period (not a delay after the work), so the RssiFilter's 50 ms interval holds.
