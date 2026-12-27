@@ -84,6 +84,15 @@ The Li-ion battery parts (added 2026-12-27, details in `battery-liion.md`):
 | MPD BH-18650-W | wired 18650 holder | BACKUP | DigiKey 'Active' | 2,691 + 500 factory | 20 weeks | second-hand: https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BH-18650-W/3029217 |
 | Jauch LP523450JU+PCM+JST PHR-3 70MM | pouch cell (950 mAh) | BACKUP | DigiKey 'Active' | 413 | 28 weeks | second-hand: https://www.digikey.com/en/products/detail/jauch-quartz/LP523450JU-PCM-JST-PHR-3-70MM/21765433 |
 
+The USB port parts (added 2026-12-27, details in `usb-port.md`):
+
+| Part | Role | Decision | Status text (as read) | Stock | Lead time | Source |
+|---|---|---|---|---|---|---|
+| GCT USB4105-GF-A | USB-C receptacle (data only) | FINAL | DigiKey 'Active' | 275,480 | 7 weeks | second-hand: https://www.digikey.com/en/products/detail/gct/USB4105-GF-A/11198441 |
+| ST USBLC6-2SC6 | USB ESD protection | FINAL | DigiKey 'Active' | 53,239 | 25 weeks | second-hand: https://www.digikey.com/en/products/detail/stmicroelectronics/USBLC6-2SC6/1040559 |
+| TI TPD4E05U06DQAR | USB ESD protection (alternative) | BACKUP | DigiKey 'Active' | 578,235 | 26 weeks | second-hand: https://www.digikey.com/en/products/detail/texas-instruments/TPD4E05U06DQAR/3996774 |
+| TI LM66100DCKR | ideal diode, optional VBUS power-OR | OPEN (not recommended) | DigiKey 'Active' | 28,719 | 26 weeks | second-hand: https://www.digikey.com/en/products/detail/texas-instruments/LM66100DCKR/10273183 |
+
 ## Gaps that remain
 - **Manufacturer lifecycle pages were not readable** for Mini-Circuits (ADE-1L+, TSY-13LNB+), ST (STM32U073, STM32U031), SiTime (SiT8008), Skyworks (Si4732, Si5351), Analog Devices (AD8310, AD8307, AD607), Qorvo, Hammond, Panasonic, MEC, Knitter, E-Switch, Jacob and Amphenol. Their "Active" is DigiKey's.
 - **Single-source parts:** ADE-1L+ (proprietary), Si4732, LS013B7DH03. One lifetime buy is advised.
