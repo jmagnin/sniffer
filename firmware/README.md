@@ -22,7 +22,7 @@ MIT licensed (see `../LICENSE`). Independent implementation: no code, text or la
 
 ## ESP-IDF bring-up project (`esp32c6-bringup/`)
 Targets the owner's Waveshare ESP32-C6-LCD-1.3 dev board (pin map in `../docs/dev-board-waveshare-esp32-c6-lcd-1.3.md`). It uses the portable core through the header-only component `components/sniffer_core` and exercises the ST7789 display
-(channel banner, live bar, peak tick), the ADC, an LEDC tone, the channel switch through `ChannelSelector`, an I2C scan and the BOOT button. **It compiles with ESP-IDF v5.5.7 (about 240 KB image) but has not been run on hardware.** To build:
+(channel banner, live bar, peak tick), the ADC, an LEDC tone, the channel switch through `ChannelSelector`, an I2C scan and the BOOT button. **It compiles with ESP-IDF v5.5.7 (about 220 KB image) and was flashed to the owner's board on 2026-12-27: it boots (chip v0.2, 4 MB flash, 160 MHz), runs the loop and reads the ADC with no errors or warnings except an empty I2C scan. The display, tone and channel switch have not been confirmed by eye or ear.** To build:
 ```
 export IDF_TOOLS_PATH="$HOME/git/jmagnin/source/.espressif"; . ~/git/jmagnin/source/esp-idf/export.sh
 cd firmware/esp32c6-bringup && idf.py set-target esp32c6 && idf.py build
