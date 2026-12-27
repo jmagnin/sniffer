@@ -75,6 +75,15 @@ Stock and lead time are DigiKey unless noted. Rows after the generated block wer
 | Pomona 3839 | BNC cap candidate | OPEN | IP rating not listed | 246 in stock, $6.17 @1 | 2 weeks | second-hand: reassessment.md |
 | TPS63060DSCR | converter (considered) | considered | 0 DigiKey stock | 0 | - | second-hand: reassessment.md |
 
+The Li-ion battery parts (added 2026-12-27, details in `battery-liion.md`):
+
+| Part | Role | Decision | Status text (as read) | Stock | Lead time | Source |
+|---|---|---|---|---|---|---|
+| Jauch LI18650JLS HB 3.35AH PROTECTED | protected 18650 cell | FINAL | DigiKey 'Active' | 1,429 | 28 weeks | second-hand: https://www.digikey.com/en/products/detail/jauch-quartz/LI18650JLS-HB-3-35AH-PROTECTED/16837989 |
+| MPD BH-18650-PC-E | open 18650 holder | FINAL | DigiKey 'Active' | 990 + 4,000 factory | 20 weeks | second-hand: https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BH-18650-PC-E/30522827 |
+| MPD BH-18650-W | wired 18650 holder | BACKUP | DigiKey 'Active' | 2,691 + 500 factory | 20 weeks | second-hand: https://www.digikey.com/en/products/detail/mpd-memory-protection-devices/BH-18650-W/3029217 |
+| Jauch LP523450JU+PCM+JST PHR-3 70MM | pouch cell (950 mAh) | BACKUP | DigiKey 'Active' | 413 | 28 weeks | second-hand: https://www.digikey.com/en/products/detail/jauch-quartz/LP523450JU-PCM-JST-PHR-3-70MM/21765433 |
+
 ## Gaps that remain
 - **Manufacturer lifecycle pages were not readable** for Mini-Circuits (ADE-1L+, TSY-13LNB+), ST (STM32U073, STM32U031), SiTime (SiT8008), Skyworks (Si4732, Si5351), Analog Devices (AD8310, AD8307, AD607), Qorvo, Hammond, Panasonic, MEC, Knitter, E-Switch, Jacob and Amphenol. Their "Active" is DigiKey's.
 - **Single-source parts:** ADE-1L+ (proprietary), Si4732, LS013B7DH03. One lifetime buy is advised.

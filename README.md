@@ -19,6 +19,7 @@ was read, and the starting 3-element Yagi dimensions are taken from it. This is 
 - [`docs/block-schematic.svg`](docs/block-schematic.svg): block-level schematic (architecture, not a netlist).
 - [`docs/pcb-sketch.svg`](docs/pcb-sketch.svg): conceptual placement sketch for 2 x AA (not a layout).
 - [`docs/esp32c6-evaluation.md`](docs/esp32c6-evaluation.md): lifecycle, stock, ADC and radio findings for the ESP32-C6.
+- [`docs/battery-liion.md`](docs/battery-liion.md): the Li-ion cell, holder and converter on one cell.
 - [`docs/parts-lifecycle.md`](docs/parts-lifecycle.md): lifecycle audit, partial: 77 of the 101 parts extracted from the docs were checked (24 were rejected by the design; passives, connectors and generic lines are not covered). Statuses and stock are snapshots, mostly second-hand from DigiKey; see [`docs/reassessment.md`](docs/reassessment.md) for the 42 parts proposed since and what could not be read.
 - [`docs/collaborator-superhet-evaluation.md`](docs/collaborator-superhet-evaluation.md): evaluation of a collaborator's discrete superhet proposal.
 - [`docs/three-cell-evaluation.md`](docs/three-cell-evaluation.md): 3 x AA versus 2 x AA, and the decisions it needs.
