@@ -33,3 +33,5 @@ To flash the owner's board over its own USB-C port (it appears as `/dev/cu.usbmo
 
 ## Status
 The portable core and its 42 host tests are done. The ESP-IDF bring-up project builds and runs on the dev board. **Unmeasured defaults:** the auto-range window (20 to 55 dB raw) needs the receiver bench test (`../docs/bench-plan.md`, A1), and the sweep parameters come from a secondary source and must be tuned on real recordings (C1, C2). Not written yet: the Si4732, audio, attenuator and product-display drivers. The receiver (R1 with the Si4732) is untested (`../docs/receiver.md`); the MCU is the ESP32-C6 on ESP-IDF v5.5.7 (`../docs/esp32c6-evaluation.md`).
+
+The screen shows the banner (`121.5` orange for REAL, `121.375` green hatched for EXERCISE), the bar graph with its peak tick, and the attenuator step (0 to 5) as one big digit in a column to the right of the bar. In mock mode the step comes from `AutoRange` running on a simulated attenuator.

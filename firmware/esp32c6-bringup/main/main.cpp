@@ -38,6 +38,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "pins.h"
+#include "sniffer/auto_range.h"
 #include "sniffer/channel.h"
 #include "sniffer/peak_and_tone.h"
 #include "sniffer/rssi_filter.h"
@@ -85,9 +86,14 @@ bool IRAM_ATTR lcd_color_done(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_
 
 // esp_lcd_panel_draw_bitmap() only queues the transfer: wait until the DMA has finished reading
 // the buffer before the caller reuses it.
-void draw_row(int x, int y, int w, const uint16_t* row) {
-  if (esp_lcd_panel_draw_bitmap(g_panel, x, y, x + w, y + 1, row) != ESP_OK) return;  // nothing queued: nothing to wait for
-  if (xSemaphoreTake(g_lcd_done, pdMS_TO_TICKS(100)) != pdTRUE) ESP_LOGW(TAG, "LCD transfer did not complete in 100 ms");
+// Returns false when the row was not drawn.
+bool draw_row(int x, int y, int w, const uint16_t* row) {
+  if (esp_lcd_panel_draw_bitmap(g_panel, x, y, x + w, y + 1, row) != ESP_OK) return false;  // nothing queued: nothing to wait for
+  if (xSemaphoreTake(g_lcd_done, pdMS_TO_TICKS(100)) != pdTRUE) {
+    ESP_LOGW(TAG, "LCD transfer did not complete in 100 ms");
+    return false;
+  }
+  return true;
 }
 
 // ST7789 over SPI wants big-endian RGB565.
@@ -109,43 +115,113 @@ void fill_rect(int x, int y, int w, int h, uint16_t color) {
   for (int r = 0; r < h; ++r) draw_row(x, y + r, w, row);
 }
 
-// Solid orange band for the real channel, green band with darker diagonal hatching for the exercise
-// channel (owner's colours), and a dim grey band while the switch position is unknown. The hatching
-// keeps the channel readable without colour (orange and green can be confused with some colour vision).
+// 5x7 digits and a one-column point, enough for the two channel frequencies on the banner.
+struct Glyph {
+  uint8_t cols;
+  uint8_t rows[7];  // bit (cols-1) is the leftmost column
+};
+const Glyph* glyph_for(char c) {
+  static const Glyph digits[10] = {
+      {5, {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}}, {5, {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E}},
+      {5, {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F}}, {5, {0x1E, 0x01, 0x01, 0x0E, 0x01, 0x01, 0x1E}},
+      {5, {0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02}}, {5, {0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E}},
+      {5, {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}}, {5, {0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08}},
+      {5, {0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E}}, {5, {0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C}},
+  };
+  static const Glyph point = {1, {0, 0, 0, 0, 0, 0, 1}};
+  if (c >= '0' && c <= '9') return &digits[c - '0'];
+  if (c == '.') return &point;
+  return nullptr;
+}
+constexpr int kTextScale = 6;
+constexpr int kBannerHeight = 60;
+
+int text_cells(const char* s) {  // width in glyph cells, one blank cell between glyphs
+  int n = 0;
+  for (; *s; ++s) {
+    const Glyph* g = glyph_for(*s);
+    if (g) n += g->cols + 1;
+  }
+  return n > 0 ? n - 1 : 0;
+}
+
+bool text_pixel(const char* s, int x0, int y0, int scale, int x, int y) {
+  const int cy = (y - y0) / scale;
+  if (y < y0 || cy >= 7 || x < x0) return false;
+  int cx = (x - x0) / scale;
+  for (; *s; ++s) {
+    const Glyph* g = glyph_for(*s);
+    if (!g) continue;
+    if (cx < g->cols) return (g->rows[cy] >> (g->cols - 1 - cx)) & 1;
+    cx -= g->cols + 1;
+    if (cx < 0) return false;
+  }
+  return false;
+}
+
+// Orange band with black "121.5" for the real channel; green hatched band with white "121.375" on a
+// black plate for the exercise channel (owner's colours and frequencies); dim grey band, no text, while
+// the switch position is unknown. The hatching and the different text keep the channel readable
+// without colour (orange and green can be confused with some colour vision).
 void draw_banner(sniffer::Channel ch) {
   static uint16_t row[kLcdWidth];
-  for (int y = 0; y < 60; ++y) {
+  const char* text = ch == sniffer::Channel::Real ? "121.5" : ch == sniffer::Channel::Exercise ? "121.375" : "";
+  const int tw = text_cells(text) * kTextScale;
+  const int tx = (kLcdWidth - tw) / 2;
+  const int ty = (kBannerHeight - 7 * kTextScale) / 2;
+  const int pad = 5;
+  for (int y = 0; y < kBannerHeight; ++y) {
     for (int x = 0; x < kLcdWidth; ++x) {
       uint16_t c = kGrey;
       if (ch == sniffer::Channel::Real) c = kOrange;
       else if (ch == sniffer::Channel::Exercise) c = (((x + y) / 12) % 2) ? kGreen : kDarkGreen;
+      if (tw > 0) {
+        if (ch == sniffer::Channel::Exercise && x >= tx - pad && x < tx + tw + pad && y >= ty - pad && y < ty + 7 * kTextScale + pad) c = kBlack;
+        if (text_pixel(text, tx, ty, kTextScale, x, y)) c = (ch == sniffer::Channel::Real) ? kBlack : kWhite;
+      }
       row[x] = c;
     }
     draw_row(0, y, kLcdWidth, row);
   }
 }
 
+// Attenuator step as one big integer, as on the VK3YNG sniffer (0 = maximum sensitivity, each step is
+// about 15 dB more attenuation). Own column to the right of the bar graph, vertically centred on it;
+// drawn only when it changes.
+constexpr int kBarWidth = 196;  // the bar graph uses x 0..195, the range column x 204..239
+constexpr int kRangeScale = 6, kRangeX = 207, kRangeY = 110 + 25 - (7 * kRangeScale) / 2;
+bool draw_range(int range) {
+  bool ok = true;
+  static uint16_t row[5 * kRangeScale];
+  char text[2] = {static_cast<char>('0' + (range < 0 ? 0 : range > 9 ? 9 : range)), 0};
+  for (int y = 0; y < 7 * kRangeScale; ++y) {
+    for (int x = 0; x < 5 * kRangeScale; ++x) row[x] = text_pixel(text, 0, 0, kRangeScale, x, y) ? kWhite : kBlack;
+    ok = draw_row(kRangeX, kRangeY + y, 5 * kRangeScale, row) && ok;
+  }
+  return ok;
+}
+
 // Every pixel of the strip is composed into one row buffer and written once per refresh (no
 // erase-then-redraw), so the bar and the peak tick do not flicker.
 void draw_bar(float level_db, float peak_db, bool has_peak, sniffer::Channel ch) {
   constexpr int y0 = 110, h = 50, margin = 6;  // the peak tick extends 'margin' rows beyond the bar
-  static uint16_t row[kLcdWidth];
-  int w = static_cast<int>(level_db / kMaxLevelDb * kLcdWidth);
+  static uint16_t row[kBarWidth];
+  int w = static_cast<int>(level_db / kMaxLevelDb * kBarWidth);
   if (w < 0) w = 0;
-  if (w > kLcdWidth) w = kLcdWidth;
-  int px = static_cast<int>(peak_db / kMaxLevelDb * kLcdWidth);
+  if (w > kBarWidth) w = kBarWidth;
+  int px = static_cast<int>(peak_db / kMaxLevelDb * kBarWidth);
   if (px < 0) px = 0;
-  if (px > kLcdWidth - 3) px = kLcdWidth - 3;
+  if (px > kBarWidth - 3) px = kBarWidth - 3;
   // Same colours as the banner: orange for a real search, green for an exercise, red while the channel is unknown.
   const uint16_t color = (ch == sniffer::Channel::Real) ? kOrange : (ch == sniffer::Channel::Exercise) ? kGreen : kRed;
   for (int r = 0; r < h + 2 * margin; ++r) {
     const int y = y0 - margin + r;
     const bool in_bar = y >= y0 && y < y0 + h;
-    for (int x = 0; x < kLcdWidth; ++x) row[x] = (in_bar && x < w) ? color : kBlack;
+    for (int x = 0; x < kBarWidth; ++x) row[x] = (in_bar && x < w) ? color : kBlack;
     if (has_peak) {
       for (int x = px; x < px + 3; ++x) row[x] = kWhite;
     }
-    draw_row(0, y, kLcdWidth, row);
+    draw_row(0, y, kBarWidth, row);
   }
 }
 
@@ -316,6 +392,8 @@ extern "C" void app_main(void) {
 
   sniffer::RssiFilter rssi(static_cast<float>(kLoopMs));
   sniffer::PeakHold peak;
+  sniffer::AutoRange ranger;  // drives the attenuator digit; in mock mode it runs on a simulated attenuator
+  int shown_range = -1;
   sniffer::ChannelSelector chan(30);
   sniffer::Channel shown = sniffer::Channel::Unknown;
   draw_banner(shown);
@@ -331,6 +409,7 @@ extern "C" void app_main(void) {
     if (chan.update(sw, t)) {  // any commit, including to Unknown: mute, reset state
       rssi.reset();
       peak.reset();
+      ranger.reset(t);
       set_tone(0, false);
       ESP_LOGI(TAG, "channel -> %s (%u kHz)",
                chan.channel() == sniffer::Channel::Real       ? "REAL"
@@ -343,19 +422,38 @@ extern "C" void app_main(void) {
       draw_banner(shown);
     }
     const bool mark_now = gpio_get_level(kMarkButton) == 0;
-    if (mark_now && !mark_prev) peak.reset();  // once per press, not while held
+    if (mark_now && !mark_prev) peak.reset();  // once per press, not while held; a tap is peak-only (re-ranging is a long press, not in the bring-up)
     mark_prev = mark_now;
 
     const int mv = read_mv(g_rssi_ch, g_cali_rssi);
     const bool adc_ok = mv >= 0;  // a failed read is not a zero-level measurement
     const bool have_sample = kMockData || adc_ok;
-    const float raw_db = kMockData ? mock_level_db(t) : (adc_ok ? mv / kMvPerDb : 0.0f);
+    float raw_db = kMockData ? mock_level_db(t) : (adc_ok ? mv / kMvPerDb : 0.0f);
+    bool sample_valid = have_sample;
+    bool floor_limited = false;  // mock only: the simulated attenuator hides the source
+    const float source_db = raw_db;  // what the simulated source really is, for the log
+    if (kMockData) {
+      // The mock level is the compensated one; feed the ranger what a receiver behind its current
+      // attenuator step would read, and take back the compensated level, as the real chain will.
+      const float simulated_raw = raw_db > ranger.attenuation_db() ? raw_db - ranger.attenuation_db() : 0.0f;
+      const sniffer::AutoRangeResult ar = ranger.update(simulated_raw, t);
+      floor_limited = ar.floor_limited;
+      sample_valid = ar.valid && !floor_limited;  // a floor-limited level is only an upper bound: keep ranging, do not show it
+      raw_db = ar.level_db;
+    }
+    if (floor_limited) rssi.reset();  // old readings must not seed the filter once the source is seen again
     float level = rssi.value();
-    if (have_sample) level = rssi.update(raw_db);
+    if (sample_valid) level = rssi.update(raw_db);
+    if (static_cast<int>(ranger.range()) != shown_range) {
+      // A failed (possibly partial) redraw invalidates the cache so the next loop redraws the whole digit.
+      shown_range = draw_range(ranger.range()) ? ranger.range() : -1;
+    }
     // With mock data the bar and peak run whatever the switch says (so they can be seen on the bench);
     // the tone stays muted unless a channel is committed.
-    const bool shown_live = have_sample && rssi.has_value() && (kMockData || !chan.muted());
-    if (shown_live) peak.update(level, t);
+    // A floor-limited reading is only an upper bound: show no level (bar empty, tone off) until the ranger steps down.
+    const bool shown_live = have_sample && !floor_limited && rssi.has_value() && (kMockData || !chan.muted());
+    // The peak only takes fresh samples: not the cached level held while the attenuator settles.
+    if (shown_live && sample_valid) peak.update(level, t);
 
     draw_bar(shown_live ? level : 0.0f, peak.has_peak() ? peak.peak() : 0.0f, peak.has_peak(), shown);
     const bool tone_on = shown_live && !chan.muted();
@@ -363,8 +461,13 @@ extern "C" void app_main(void) {
 
     if (t - last_log >= 500) {
       last_log = t;
-      ESP_LOGI(TAG, "%s rssi %d mV -> %.1f dB (filtered %.1f), peak %.1f, battery pin %d mV", kMockData ? "MOCK" : "adc", mv, raw_db,
-               level, peak.has_peak() ? peak.peak() : 0.0f, read_mv(g_bat_ch, g_cali_bat));
+      if (kMockData) {
+        ESP_LOGI(TAG, "MOCK source %.1f dB, step %d%s (filtered %.1f), peak %.1f; pins: rssi %d mV, battery %d mV (not used for the display)", source_db,
+                 static_cast<int>(ranger.range()), floor_limited ? " FLOOR-LIMITED" : "", level, peak.has_peak() ? peak.peak() : 0.0f, mv, read_mv(g_bat_ch, g_cali_bat));
+      } else {
+        ESP_LOGI(TAG, "adc rssi %d mV -> %.1f dB (filtered %.1f), peak %.1f, battery pin %d mV", mv, raw_db, level,
+                 peak.has_peak() ? peak.peak() : 0.0f, read_mv(g_bat_ch, g_cali_bat));
+      }
     }
     // Fixed period (not a delay after the work), so the RssiFilter's 50 ms interval holds.
     vTaskDelayUntil(&next_wake, pdMS_TO_TICKS(kLoopMs));
