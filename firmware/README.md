@@ -20,6 +20,16 @@ MIT licensed (see `../LICENSE`). Independent implementation: no code, text or la
 - On every channel commit (including to Unknown): mute, `AutoRange::reset(now)`, `RssiFilter::reset()`, `PeakHold::reset()`, `SweepLabeller::reset()`.
 - `PeakHold` does not implement the no-signal timeout or the reset on an attenuator step; the caller resets it for those.
 
+## Quick start with the helper script (Linux or macOS, no Arduino IDE needed)
+`./sniffer.sh` wraps the ESP-IDF commands below, so there is one codebase and one build system. On a new machine:
+```
+cd firmware
+./sniffer.sh doctor      # what is missing? (prints the apt/dnf/pacman line to install)
+./sniffer.sh setup       # once: clones ESP-IDF v5.5.7 into ~/esp/esp-idf and installs the ESP32-C6 toolchain
+./sniffer.sh run         # build, flash the board over its USB-C port, then show its serial log
+```
+`build`, `flash`, `monitor` and `clean` run separately; `flash` and `monitor` take a port argument if more than one is found. On Linux the user must be in the `dialout` group (`uucp` on Arch): `sudo usermod -aG dialout $USER`, then log out and in. Untested so far: `setup` on a machine without ESP-IDF, and anything on a machine other than the owner's Mac.
+
 ## ESP-IDF bring-up project (`esp32c6-bringup/`)
 Targets the owner's Waveshare ESP32-C6-LCD-1.3 dev board (pin map in `../docs/dev-board-waveshare-esp32-c6-lcd-1.3.md`). It uses the portable core through the header-only component `components/sniffer_core` and exercises the ST7789 display
 (channel banner, live bar, peak tick), the ADC, an LEDC tone, the channel switch through `ChannelSelector`, an I2C scan and the BOOT button. **It compiles with ESP-IDF v5.5.7 (about 220 KB image) and was flashed to the owner's board on 2026-12-27: it boots (chip v0.2, 4 MB flash, 160 MHz), runs the loop and reads the ADC with no errors or warnings except an empty I2C scan. The display, tone and channel switch have not been confirmed by eye or ear.** To build:
